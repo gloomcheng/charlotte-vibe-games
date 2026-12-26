@@ -1,6 +1,8 @@
 # Charlotte's Vibe Games
 
-Games designed by Charlotte. She describes her ideas by voice, and AI builds them with her.
+這裡是 Charlotte 設計的遊戲。她就讀[臺南市新營區南梓實驗小學](https://www.ntes.tn.edu.tw)六年級，用說話的方式講出自己的點子，再和 AI 一起把遊戲做出來。
+
+Games designed by Charlotte, a sixth grader at [Nanzih Experimental Elementary School](https://www.ntes.tn.edu.tw) in Tainan, Taiwan. She describes her ideas by voice, and AI builds them with her.
 
 ## Games
 
