@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>糖果王國抓兔子</title>
+<meta name="claude:search" content="A cute puzzle game in Traditional Chinese, set in a candy kingdom. Place candies on a hexagon cake to surround a hopping rabbit before it reaches the edge. Eight levels add fake rabbits, changing jelly tiles and a sly fox; each rabbit caught becomes a friend with a special skill. The player also designs their own big-headed cartoon character. Similar to Chat Noir or circle the cat.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bpmf+Huninn&family=Huninn&display=swap" rel="stylesheet">
+<style>
+/* Only the characters used in this game. A new character falls back to the web fonts above. */
+@font-face{font-family:"Candy Bpmf";src:url(bpmf.woff2) format("woff2")}
+@font-face{font-family:"Candy";src:url(huninn.woff2) format("woff2")}
+:root{--face:Candy,Huninn,"PingFang TC","Microsoft JhengHei",sans-serif}
+:root.zy{--face:"Candy Bpmf","Bpmf Huninn",Candy,Huninn,"PingFang TC",sans-serif}
+:root{color-scheme:light;--ink:#4a1226;--berry:#d81e63;--pink:#ff7fab;--mint:#2fbdb8;--lemon:#ffd83d;--white:#fffafc;--choco:#6b2a1c;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--mint);color:var(--ink);font:17px/1.55 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;font-family:var(--face);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+#board{outline:none}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.go{background:var(--lemon);color:var(--ink);font-size:24px;padding:12px 34px;border-radius:99px;box-shadow:0 6px 0 #d99a00;transition:transform .15s var(--ease),box-shadow .15s var(--ease)}
+.go:active{transform:translateY(5px);box-shadow:0 1px 0 #d99a00}
+#sound,#zy{position:fixed;top:14px;right:14px;z-index:5;width:52px;height:52px;border-radius:50%;background:var(--white);box-shadow:0 4px 0 #0002;display:grid;place-items:center}
+#sound svg{width:28px}
+#zy{right:76px;font:26px/1 Candy,Huninn,sans-serif;color:#0002;-webkit-text-stroke:0}#zy{color:#4a122666}.zy #zy{color:var(--ink);background:var(--lemon)}
+
+#home{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4vh 16px 3vh;text-align:center;gap:16px}
+.zy h1{font-size:clamp(46px,7vw,96px)}
+h1{font-size:clamp(46px,9.5vw,124px);line-height:1.02;letter-spacing:-.02em;font-weight:400;color:#fff;-webkit-text-stroke:clamp(8px,1.3vw,18px) var(--berry);paint-order:stroke fill;filter:drop-shadow(0 6px 0 #8f0d3d)}
+h1 span{display:inline-block}
+#home p{font-size:clamp(16px,4.3vw,19px);text-wrap:balance;margin-top:14px;background:var(--white);display:inline-block;border-radius:18px;padding:6px 20px}
+#stands{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;width:min(1180px,100%)}
+#stands button{display:block;padding:0;line-height:1.2}
+#stands svg{width:100%;max-height:27vh;display:block;overflow:visible}
+#stands b{white-space:nowrap;font-weight:400;display:inline-block;background:var(--white);border-radius:12px;padding:3px 10px;font-size:16px}
+#stands button:disabled{cursor:default}
+#stands .next .bun{animation:hop 1.1s var(--ease) infinite}
+
+#play{min-height:100dvh;display:grid;grid-template-columns:300px minmax(0,1fr) 300px;gap:20px;align-items:center;padding:16px 24px;max-width:1360px;margin:auto}
+.side{background:var(--white);border-radius:28px;padding:20px;box-shadow:0 8px 0 #0002}
+h2{font-size:24px;line-height:1.2;font-weight:400}#lname span{display:block;font-size:17px}
+#count{display:flex;align-items:center;gap:10px;margin:12px 0}
+#count svg{width:52px}#count b{font-weight:400;font-size:60px;line-height:1;font-variant-numeric:tabular-nums}
+#count.low b{color:var(--berry)}
+#clues{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+#clues li{padding-left:20px;position:relative}
+#clues li::before{content:"";position:absolute;left:0;top:.5em;width:11px;height:11px;border-radius:50%;background:var(--pink)}
+#clues li.hot{color:var(--berry)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools button{background:#ffdbe7;border-radius:14px;min-height:44px;padding:6px 14px}
+.tools button:disabled{opacity:.45;cursor:default}
+#board{width:100%;max-height:calc(100dvh - 32px);display:block;border-radius:40px;overflow:visible}
+#board .t{cursor:pointer}
+#board .t .top{transition:transform .15s var(--ease),fill .15s}
+@media(hover:hover){#board .t:hover .top{fill:var(--lemon)}}
+#board .cur .top{fill:var(--lemon);stroke:var(--ink);stroke-width:3}
+#over{pointer-events:none}
+.actor{transition:transform .32s var(--ease)}
+.jump{animation:jump .32s ease-out}
+.pop{animation:pop .3s var(--ease);transform-box:fill-box;transform-origin:50% 90%}
+.wob{animation:wob .35s linear infinite;transform-box:fill-box;transform-origin:50% 100%}
+.party{animation:hop .5s var(--ease) infinite}
+.poof{opacity:0;transition:opacity .4s}
+@keyframes jump{50%{transform:translateY(-26px)}}
+@keyframes hop{40%{transform:translateY(-14px)}}
+@keyframes pop{from{transform:translateY(-30px) scale(.3)}60%{transform:scale(1.15)}}
+@keyframes wob{25%{transform:skewX(5deg)}75%{transform:skewX(-5deg)}}
+#pals{display:grid;gap:10px;margin-top:12px}
+.pal{display:grid;grid-template-columns:60px 1fr;gap:10px;align-items:center;text-align:left;padding:8px;border-radius:18px;background:#d8f6ee;line-height:1.3;width:100%;transition:transform .15s var(--ease)}
+.pal svg{width:60px;height:66px}.pal b{font-weight:400;display:block;font-size:19px}
+.pal:disabled{opacity:.4;cursor:default}
+.pal[aria-pressed=true]{background:var(--lemon);box-shadow:inset 0 0 0 3px var(--ink)}
+#say{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:10px 22px;border-radius:99px;transition:transform .2s var(--ease),opacity .2s;pointer-events:none;z-index:4;white-space:nowrap}
+#say.on{opacity:1;transform:translate(-50%,0)}
+
+/* Scrollbars: a glossy sugar pill in a soft groove, kept clear of rounded corners */
+::-webkit-scrollbar{width:18px;height:18px}
+::-webkit-scrollbar-track{margin-block:var(--groove,10px);border:5px solid transparent;border-radius:99px;background:var(--rail,#1c9591) padding-box;box-shadow:inset 0 1px 2px #4a122633}
+::-webkit-scrollbar-thumb{min-height:56px;border:4px solid transparent;border-radius:99px;background:linear-gradient(90deg,#ff9dbf,#f0528a 45%,#d81e63) padding-box;box-shadow:inset 2px 0 1px #ffffff8c,inset -1px 0 1px #8f0d3d66}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#ff86b0,#e23a77 45%,#b8124f) padding-box}
+::-webkit-scrollbar-thumb:active{background:linear-gradient(90deg,#f0528a,#c41858 45%,#970c40) padding-box}
+::-webkit-scrollbar-button,::-webkit-scrollbar-corner{display:none}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#e23a77 #ffdbe7}}
+.roll{--rail:#ffe1eb;--groove:26px;flex:1 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:26px 28px 16px}
+.roll.more{-webkit-mask:linear-gradient(#000 calc(100% - 34px),#0000) 0 0/calc(100% - 18px) 100% no-repeat,linear-gradient(#000 0 0) 100% 0/18px 100% no-repeat;mask:linear-gradient(#000 calc(100% - 34px),#0000) 0 0/calc(100% - 18px) 100% no-repeat,linear-gradient(#000 0 0) 100% 0/18px 100% no-repeat}
+html:has(dialog[open]){overflow:hidden}
+dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+dialog{border:0;border-radius:36px;padding:0;width:min(660px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--white);color:var(--ink);text-align:center;box-shadow:0 12px 0 #0003}
+dialog::backdrop{background:#4a1226a8}
+dialog h2{text-wrap:balance;font-size:32px;margin-bottom:8px}
+dialog .hero{height:150px;display:block;margin:0 auto 6px;overflow:visible}
+dialog p{margin-bottom:12px}
+dialog .rule{background:#ffdbe7;border-radius:18px;padding:12px 16px;text-align:left}
+#pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+dialog .row{flex:none;display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;padding:10px 20px 26px}
+dialog .plain{min-height:44px;padding:8px 18px;text-decoration:underline;text-underline-offset:4px}
+.stars svg{width:46px}
+.bit{position:fixed;top:-20px;width:12px;height:18px;border-radius:4px;z-index:3;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+#me{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap}
+#dress{padding:0;text-align:center;line-height:1.2}#dress svg{height:min(23vh,190px);display:block;margin:auto;overflow:visible}
+#dress span{display:inline-block;background:var(--white);border-radius:12px;padding:6px 14px;min-height:36px}
+#mates{display:flex;align-items:flex-end;gap:8px}#mates svg{width:70px;height:88px;overflow:visible}
+.duo{display:flex;justify-content:center;align-items:flex-end;gap:10px}dialog .duo .hero{margin:0 0 6px}
+#maker{display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:center;text-align:left}
+#maker>svg{position:sticky;top:0;z-index:1;align-self:start;width:100%;background:#8ff0d0;border-radius:28px;padding:10px}
+.opt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:0;padding:0;margin:0 0 8px}.opt legend{padding:0 0 3px}
+.opt button{min-width:40px;height:40px;border-radius:14px;background:#ffdbe7;padding:0 11px}
+.opt .dot{border-radius:50%;padding:0;width:40px;box-shadow:inset 0 0 0 2px #4a122640}
+.opt [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink),0 0 0 3px var(--lemon)}
+dialog.wide{width:min(800px,calc(100vw - 24px))}
+
+@media(max-width:900px){
+ #home{justify-content:space-evenly}
+ #stands{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:14px}#stands svg{max-height:17vh}
+ #play{grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;padding:10px 10px 70px;max-width:640px}
+ .side{padding:12px 16px;border-radius:22px}
+ #hud{display:grid;grid-template-columns:1fr auto;column-gap:10px;padding-right:76px}
+ #count{margin:0}#count svg{width:32px}#count b{font-size:36px}
+ #zy{top:74px;right:14px}#clues{grid-column:1/-1;margin:4px 0 8px;gap:2px}
+ .tools{grid-column:1/-1;margin-right:-60px}
+ #board{max-height:none}
+ .zy #pals{grid-template-columns:1fr}#pals{grid-template-columns:1fr 1fr;margin-top:6px}#pals p{grid-column:1/-1}
+ .pal{grid-template-columns:44px 1fr;gap:6px}.pal svg{width:44px;height:52px}
+}
+@media(max-width:560px){#maker{grid-template-columns:1fr;gap:8px}#maker>svg{height:150px;box-shadow:0 0 0 8px var(--white)}.roll:has(#maker){padding-top:0}.roll:has(#maker) h2{padding-top:20px}
+ dialog .row{gap:4px;flex-wrap:nowrap}dialog .row .go{padding:12px 26px;white-space:nowrap}dialog .plain{padding:8px 10px;white-space:nowrap}}
+@media(min-width:901px) and (max-height:760px){#home{padding:16px 16px 12px;gap:8px}h1{font-size:clamp(46px,min(9.5vw,14vh),124px)}.zy h1{font-size:clamp(46px,min(7vw,12vh),96px)}#home p{margin-top:8px}#stands svg{max-height:25vh}#dress svg{height:20vh}}
+@media(max-width:480px){#dress svg{height:120px}#pick{grid-template-columns:1fr}#pick .pal{padding:4px 8px}dialog .hero{height:110px}.roll{padding-inline:16px;padding-bottom:12px;--groove:22px}dialog .row{padding:8px 14px 20px}}
+/* Zhuyin is a third of the character, so everything is set larger while it is on */
+.zy body{font-size:23px;line-height:1.5}
+.zy #home p{font-size:25px}.zy #stands b,.zy #dress span{font-size:22px}.zy .go{font-size:29px}
+.zy h2{font-size:29px}.zy #lname span{font-size:22px}.zy dialog h2{font-size:36px}
+.zy .pal b{font-size:24px}.zy .pal{line-height:1.4}.zy .tools button{padding:6px 12px}
+.zy dialog{width:min(860px,calc(100vw - 24px))}.zy dialog.wide{width:min(940px,calc(100vw - 24px))}
+.zy .opt button:not(.dot){height:46px}
+@media(min-width:901px){.zy #play{grid-template-columns:330px minmax(0,1fr) 330px;gap:16px;padding-inline:16px;max-width:1500px}
+ .zy .side{padding:16px 18px}.zy .pal{grid-template-columns:50px 1fr;gap:8px}.zy .pal svg{width:50px;height:58px}.zy #pick .pal{grid-template-columns:60px 1fr}}
+@media(max-width:900px){#home{padding-top:74px}#zy{top:14px;right:76px}body:has(#home[hidden]) #zy{top:74px;right:14px}
+ #me{flex-wrap:nowrap;gap:12px}#stands svg{max-height:14vh}}
+@media(max-width:480px){.zy h1{font-size:min(13.5vw,56px)}.zy body{font-size:21px}.zy #home p{font-size:21px;padding:6px 12px}.zy #stands b{font-size:18px;padding:3px 5px;word-spacing:-.2em}
+ .zy #dress span{font-size:20px;padding:5px 8px}.zy #dress svg{height:100px}#home{gap:8px}.zy .go{font-size:23px;padding-inline:18px;white-space:nowrap}
+ .zy dialog h2{font-size:27px}.zy h2{font-size:26px}.zy .pal b{font-size:22px}.zy .tools{gap:6px}.zy .tools button{padding:6px 7px;font-size:20px}
+ .zy dialog .row .go{padding:12px 16px}.zy dialog .plain{padding:8px 5px;font-size:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+<button id="sound" aria-label="聲音開關"></button>
+<button id="zy" aria-label="注音開關">ㄅ</button>
+
+<main id="home">
+  <div><h1><span>糖果王國</span><span>抓兔子</span></h1><p>放糖果圍住兔子，讓牠變成你的朋友！</p></div>
+  <div id="stands"></div>
+  <div id="me"><button id="dress" aria-label="打扮我的角色"></button><button class="go" id="begin">開始抓兔子</button></div>
+</main>
+
+<main id="play" hidden>
+  <section class="side" id="hud">
+    <h2 id="lname"></h2>
+    <div id="count" aria-label="剩下的糖果"></div>
+    <ul id="clues"></ul>
+    <div class="tools"><button id="undo"></button><button id="again">重來</button><button id="map">回地圖</button></div>
+  </section>
+  <svg id="board" viewBox="-14 -40 584 506" tabindex="0" role="application" aria-label="蛋糕棋盤。用方向鍵選格子，按 Enter 放糖果。"></svg>
+  <section class="side"><div id="mates"></div><div id="pals"></div></section>
+</main>
+
+<div id="say" role="status"></div>
+<dialog id="dlg"></dialog>
+
+<script src="engine.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const G = Engine;
+const INK = '#4a1226';
+
+// ---- Zhuyin: the font draws it; these pick the reading where a character has several. ----
+// One digit per character: 0 is the font's first reading. Longer words win.
+const READ = {
+  '子': '1', '和': '1', '騙不了': '001', '動不了': '001', '難不倒': '001', '不要': '10', '皇冠': '01', '挑兩': '10', '教你': '10',
+  '認得': '01', '嚇得': '01', '睡著': '03', '薄薄': '11', '角色': '10', '長高': '10', '重來': '10', '耳朵': '01', '謝謝': '01',
+  '第一': '00', '一步': '10', '一次': '10', '一': '2'
+};
+const READ_RE = new RegExp(Object.keys(READ).sort((a, b) => b.length - a.length).join('|'), 'g');
+const VS = /[\u{E01E0}-\u{E01E5}]/gu;
+const zhuyin = t => t.replace(VS, '').replace(READ_RE, w => [...w].map((c, i) => READ[w][i] === '0' ? c : c + String.fromCodePoint(0xE01E0 + +READ[w][i])).join(''));
+function annotate(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = root.nodeType === 3 ? root : w.nextNode(); n; n = w.nextNode()) {
+    if (/^(SCRIPT|STYLE)$/.test(n.parentNode?.nodeName)) continue;
+    const t = zhuyin(n.data); if (t !== n.data) n.data = t;
+  }
+}
+new MutationObserver(ms => ms.forEach(m => m.type === 'characterData' ? annotate(m.target) : m.addedNodes.forEach(annotate)))
+  .observe(document.body, { childList: true, characterData: true, subtree: true });
+annotate(document.body);
+
+// ---- Rabbit friends ----
+const PALS = {
+  sleep:  { n: '棉棉', c: '#ffffff', skill: '唱安眠曲', d: '兔子睡著，停一回合', hi: '我以為你要吃掉我，原來是要跟我玩！' },
+  peek:   { n: '可可', c: '#b9724a', skill: '看穿路線', d: '看見兔子想走的路', hi: '好聰明的陷阱！我來教你看兔子的心思。' },
+  truth:  { n: '檸檸', c: '#ffe04a', skill: '識破分身', d: '假兔子全部消失', hi: '你居然認得出我！分身騙不了你。' },
+  ice:    { n: '薄薄', c: '#8ff0d0', skill: '冰凍魔法', d: '果凍和狐狸停三回合', hi: '果凍也難不倒你，我把冰凍魔法借給你！' },
+  big:    { n: '莓莓', c: '#ff6b8f', skill: '超大糖果', d: '下一顆糖果變三格寬', hi: '謝謝你沒有讓狐狸抓到我！' },
+  more:   { n: '葡葡', c: '#b98cf0', skill: '糖果口袋', d: '多拿三顆糖果', hi: '我的口袋裡還有好多糖，分你！' },
+  bubble: { n: '泡泡', c: '#7cc8ff', skill: '泡泡飛行', d: '把兔子送回蛋糕中間', hi: '咕嚕咕嚕，我們一起坐泡泡吧！' },
+  king:   { n: '彩虹兔王', c: 'url(#rainbow)', skill: '', d: '', hi: '你是第一個抓到我的人。糖果王國的兔子，都是你的朋友了！' }
+};
+const TELL = { shadow: '真兔子腳下有影子，假的沒有', print: '真兔子走過會留下腳印', bow: '真兔子的蝴蝶結在畫面右邊' };
+const INTRO = [
+  '蛋糕上有一隻兔子！點一格放糖果，兔子就會跳一步。把牠圍起來，別讓牠跳到黃色的邊邊。',
+  '兔子每次都走最快的路。先想想牠要去哪裡，再到前面等牠！',
+  '兔子會分身了！只有一隻是真的。圍住真兔子才算成功。',
+  '綠色果凍每三回合就變一次：高的會塌下去，扁的會長高。果凍開始抖，就是快要變了！',
+  '狐狸也想抓兔子，牠每兩回合走一步。頭上出現驚嘆號，就是要動了。糖果也可以擋住狐狸！',
+  '有分身，也有果凍。慢慢看清楚再放糖果。',
+  '有分身，還有狐狸。別把狐狸和兔子關在一起！',
+  '最後一關，分身、果凍、狐狸全都來了。兔王在城堡裡等你！'
+];
+
+// ---- Drawing ----
+const defs = `<defs><linearGradient id="rainbow" x1="0" x2="1"><stop offset="0" stop-color="#ff7fab"/><stop offset=".35" stop-color="#ffe04a"/><stop offset=".65" stop-color="#8ff0d0"/><stop offset="1" stop-color="#7cc8ff"/></linearGradient></defs>`;
+function rabbit(id, o = {}) {
+  const c = o.dark ? '#ffc9dc' : PALS[id].c, k = o.dark ? '#d81e63' : INK, side = o.bow === 'l' ? -1 : 1;
+  const face = o.dark ? '<text y="-16" text-anchor="middle" font-size="23" fill="#d81e63">?</text>' :
+    `${o.sleep ? `<path d="M-11-25q4 4 7 0M4-25q4 4 7 0" fill="none" stroke="${k}" stroke-width="2.4" stroke-linecap="round"/>` : `<ellipse cx="-8" cy="-25" rx="4" ry="5.300" fill="${k}"/><ellipse cx="8" cy="-25" rx="4" ry="5.300" fill="${k}"/><g fill="#fff"><circle cx="-6.700" cy="-27.300" r="1.900"/><circle cx="9.300" cy="-27.300" r="1.900"/><circle cx="-9.300" cy="-22.500" r="1"/><circle cx="6.700" cy="-22.500" r="1"/></g>`}
+    <circle cx="-13" cy="-19" r="3.200" fill="#ff8fb0"/><circle cx="13" cy="-19" r="3.200" fill="#ff8fb0"/><path d="M-2-20h4l-2 2.500zM0-17.500q-3 4-5 1M0-17.500q3 4 5 1" fill="none" stroke="${k}" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const extra = o.dark ? '' : id === 'king' ? `<path d="M-11-37l-2-13 7 6 6-10 6 10 7-6-2 13z" fill="#ffd83d" stroke="${k}" stroke-width="2" stroke-linejoin="round"/>` : '';
+  const bow = o.dark ? '' : `<g transform="translate(${side * 12} -37)" fill="#d81e63" stroke="${k}" stroke-width="1.500" stroke-linejoin="round"><path d="M0 0l-8-5v10zM0 0l8-5v10z"/><circle r="2.500"/></g>`;
+  return `${o.shadow === false ? '' : '<ellipse cy="1" rx="20" ry="6" fill="#4a122655"/>'}
+  <g fill="${c}" stroke="${k}" stroke-width="2.200"><path d="M-6-35C-20-46-19-66-12-67S-1-50-2-37zM6-35C20-46 19-66 12-67S1-50 2-37z"/><ellipse cy="-8" rx="14" ry="11"/><ellipse cx="-8" cy="1" rx="7" ry="4"/><ellipse cx="8" cy="1" rx="7" ry="4"/><ellipse cy="-24" rx="19.500" ry="15.500"/></g>
+  ${o.dark ? '' : '<path d="M-10-42c-5-7-4-16-2-19 3 3 5 11 5 18zM10-42c5-7 4-16 2-19-3 3-5 11-5 18z" fill="#ff9fbd"/>'}${face}${extra}${bow}`;
+}
+// ---- The player's own character ----
+const LOOK = {
+  hair:   { t: '髮型', v: ['雙馬尾', '長髮', '短髮', '丸子頭', '側馬尾'] },
+  tint:   { t: '髮色', v: ['#2b1b24', '#6b3a22', '#f2b632', '#ff7fab', '#54cfc0', '#a77bea'], dot: 1 },
+  skin:   { t: '膚色', v: ['#ffe5d2', '#f8cda9', '#d99b6c', '#935a3a'], dot: 1 },
+  specs:  { t: '眼鏡', v: ['沒有', '圓圓', '星星'] },
+  deco:   { t: '頭飾', v: ['蝴蝶結', '糖果', '皇冠', '兔耳朵', '沒有'] },
+  suit:   { t: '衣服', v: ['蓬蓬裙', '吊帶褲'] },
+  cloth:  { t: '衣服顏色', v: ['#ff6b9d', '#ffd83d', '#54cfc0', '#7cc8ff', '#a77bea', '#ff8a1f'], dot: 1 }
+};
+let look = { hair: 0, tint: 1, skin: 0, specs: 0, deco: 0, suit: 0, cloth: 0 };
+function hero(mood = '', cls = '') {
+  const h = LOOK.tint.v[look.tint], sk = LOOK.skin.v[look.skin], cl = LOOK.cloth.v[look.cloth], st = `stroke="${INK}" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"`;
+  const back = ['<path d="M-32-84C-58-90-62-52-50-36-40-40-32-56-30-70zM32-84C58-90 62-52 50-36 40-40 32-56 30-70z"/><circle cy="-76" r="38"/>',
+    '<path d="M-38-78C-38-128 38-128 38-78L42-26q-42 14-84 0z"/>', '<path d="M-39-76C-39-126 39-126 39-76q4 20-6 30h-66q-10-10-6-30z"/>',
+    '<circle cx="-26" cy="-112" r="14"/><circle cx="26" cy="-112" r="14"/><circle cy="-76" r="38"/>', '<path d="M28-92C62-98 62-46 44-28 36-40 34-56 30-70z"/><circle cy="-76" r="38"/>'][look.hair];
+  const suit = look.suit ? `<path d="M-15-38h30l4 28H-19z" fill="#fff"/><path d="M-16-26h32l3 22H3l-3-9-3 9h-16z" fill="${cl}"/><path d="M-9-38v14M9-38v14" stroke="${cl}" stroke-width="5"/>`
+    : `<path d="M-12-40h24l3 14q14 6 17 18-8 6-16 1-8 6-16 0-8 6-16 0-8 5-16-1 3-12 17-18z" fill="${cl}"/><path d="M-13-26h26" stroke="#fff" stroke-width="4"/>`;
+  const arms = mood === 'yay' ? 'M-14-34L-34-48M14-34L34-48' : mood === 'oh' ? 'M-14-34L-22-46M14-34L22-46' : 'M-14-34L-27-20M14-34L27-20';
+  const eye = x => mood === 'yay' ? `<path d="M${x - 6}-68q6-9 12 0" fill="none" stroke="${INK}" stroke-width="3.400" stroke-linecap="round"/>` : `<ellipse cx="${x}" cy="-70" rx="5.500" ry="7.500" fill="${INK}"/><circle cx="${x + 2}" cy="-73" r="2.500" fill="#fff"/><circle cx="${x - 2}" cy="-66.500" r="1.400" fill="#fff"/>`;
+  const star = x => `<path transform="translate(${x} -70) scale(1.250)" d="M0-11l3 7 8 .6-6 5 2 8-7-4-7 4 2-8-6-5 8-.6z"/>`;
+  const specs = ['', `<g fill="#ffffff40" stroke="#d81e63" stroke-width="3"><circle cx="-14" cy="-70" r="11"/><circle cx="14" cy="-70" r="11"/><path d="M-3-70h6"/></g>`, `<g fill="#ffffff40" stroke="#e09a12" stroke-width="2.600" stroke-linejoin="round">${star(-15)}${star(15)}</g>`][look.specs];
+  const deco = [`<g transform="translate(20 -106)" fill="#d81e63" ${st}><path d="M0 0l-14-9v18zM0 0l14-9v18z"/><circle r="4.500"/></g>`,
+    `<g transform="translate(22 -102)" ${st}><path d="M-9 0l-9-7v14zM9 0l9-7v14z" fill="#ffd83d"/><circle r="10" fill="#7cc8ff"/><path d="M-3-9q-4 9 0 18M4-9q4 9 0 18" fill="none" stroke="#fff"/></g>`,
+    `<path d="M-19-106l-4-20 12 9 11-15 11 15 12-9-4 20z" fill="#ffd83d" ${st}/>`,
+    `<g ${st}><path d="M-12-108C-32-120-28-150-19-150S-6-126-6-110zM12-108C32-120 28-150 19-150S6-126 6-110z" fill="#fff"/></g><path d="M-14-114c-7-9-7-24-4-28 4 4 7 18 7 28zM14-114c7-9 7-24 4-28-4 4-7 18-7 28z" fill="#ff9fbd"/>`, ''][look.deco];
+  return `<svg class="${cls}" viewBox="-62 -154 124 162" aria-hidden="true"><ellipse cy="2" rx="28" ry="6" fill="#4a122640"/><g fill="${h}" ${st}>${back}</g>
+    <path d="M-8-10v10M8-10v10" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M-8-12v10M8-12v10" stroke="${sk}" stroke-width="7" stroke-linecap="round"/>
+    <path d="${arms}" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="${arms}" stroke="${sk}" stroke-width="7" stroke-linecap="round"/><g ${st}>${suit}</g>
+    <ellipse cy="-70" rx="34" ry="31" fill="${sk}" ${st}/><ellipse cx="-23" cy="-59" rx="6" ry="4" fill="#ff7fab99"/><ellipse cx="23" cy="-59" rx="6" ry="4" fill="#ff7fab99"/>
+    ${eye(-14)}${eye(14)}${mood === 'yay' ? `<path d="M-7-58q7 13 14 0z" fill="#d81e63" ${st}/>` : mood === 'oh' ? `<ellipse cy="-54" rx="4" ry="5" fill="#d81e63" ${st}/>` : `<path d="M-6-57q6 6 12 0" fill="none" ${st}/>`}
+    <path d="M-35-70C-40-116 40-116 35-70 30-78 26-84 22-90 16-84 8-82 2-90-6-82-16-82-22-88-26-82-31-78-35-70z" fill="${h}" ${st}/>${specs}${deco}</svg>`;
+}
+function maker(done) {
+  D.classList.add('wide');
+  const old = { ...look };
+  const draw = () => {
+    show(`<h2>設計我的角色</h2><div id="maker">${hero()}<div>${Object.entries(LOOK).map(([k, o]) => `<fieldset class="opt"><legend>${o.t}</legend>${o.v.map((v, i) => `<button data-k="${k}" data-v="${i}" aria-pressed="${look[k] === i}" ${o.dot ? `class="dot" style="background:${v}" aria-label="${o.t} ${i + 1}"` : ''}>${o.dot ? '' : v}</button>`).join('')}</fieldset>`).join('')}</div></div>
+      <div class="row"><button class="go" id="ok">就是我！</button><button class="plain" id="dice">隨便變</button><button class="plain" id="no">取消</button></div>`);
+    D.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const { k, v } = b.dataset; look[k] = +v; sfx.tap(); draw(); D.querySelector(`[data-k=${k}][data-v="${v}"]`).focus({ preventScroll: true }); });
+    $('dice').onclick = () => { for (const k in LOOK) look[k] = Math.floor(Math.random() * LOOK[k].v.length); sfx.jelly(); draw(); };
+    const close = () => { D.close(); D.classList.remove('wide'); home(); };
+    $('ok').onclick = () => { store('rabbit-me', look); sfx.friend(); close(); if (done) done(); };
+    $('no').onclick = () => { look = old; close(); };
+  };
+  draw();
+}
+const portrait = (id, o, cls = '') => `<svg class="${cls}" viewBox="-28 -74 56 84" aria-hidden="true">${defs}<g class="bun">${rabbit(id, o)}</g></svg>`;
+const FOX = `<ellipse cy="1" rx="22" ry="6" fill="#4a122655"/><g stroke="${INK}" stroke-width="2.200" stroke-linejoin="round"><path d="M12-6c18 4 22-10 14-22-2 8-10 8-15 14z" fill="#ff8a1f"/><path d="M24-19c5-2 5-6 2-9-1 4-5 5-7 8z" fill="#fff"/><path d="M-13 1q-2-20 13-20T13 1z" fill="#ff8a1f"/><path d="M-20-44l3 18Q-10-10 0-9 10-10 17-26l3-18-12 7H-8z" fill="#ff8a1f"/></g><path d="M-16-24Q-9-11 0-10 9-11 16-24 8-25 0-17-8-25-16-24z" fill="#fff"/><path d="M-12-29l7 3M12-29l-7 3" stroke="${INK}" stroke-width="2.400" stroke-linecap="round"/><circle cx="-7" cy="-24" r="2.200" fill="${INK}"/><circle cx="7" cy="-24" r="2.200" fill="${INK}"/><circle cy="-12" r="3" fill="${INK}"/>`;
+const SWEET = [
+  `<circle cy="-9" r="19" fill="#fff"/><path d="M0-9C0-20 8-27 13-23 6-20 6-14 0-9zM0-9c11 0 18 8 14 13C11-2 5-3 0-9zM0-9c0 11-8 18-13 14C-6 2-5-4 0-9zM0-9c-11 0-18-8-14-13C-11-16-5-15 0-9z" fill="#e6245f"/><circle cy="-9" r="19" fill="none" stroke="${INK}" stroke-width="2.200"/>`,
+  `<path d="M-19 5C-19-20-8-29 0-29S19-20 19 5q-19 8-38 0z" fill="#ff9d2e" stroke="${INK}" stroke-width="2.200"/><path d="M-9-10q1-9 7-12" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>`,
+  `<path d="M-14-8l-12-9v18zM14-8l12-9v18z" fill="#ffd83d" stroke="${INK}" stroke-width="2.200" stroke-linejoin="round"/><circle cy="-8" r="16" fill="#3f9bff" stroke="${INK}" stroke-width="2.200"/><path d="M-6-21q-7 12 0 26M6-21q7 12 0 26" stroke="#fff" stroke-width="3.500" fill="none"/>`
+];
+const ROCK = `<path d="M-21-2q0 11 21 11T21-2v-5h-42z" fill="#8c3b26" stroke="${INK}" stroke-width="2.200"/><path d="M-22-8h44v6q-5 5-9 0-5 6-10 0-4 5-9 0-5 5-8 0-4 3-8 0z" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M-21-9q0-15 21-15T21-9q-21 6-42 0z" fill="#a84c30" stroke="${INK}" stroke-width="2.200"/>`;
+const X = i => 40 + (i % 9) * 56 + (Math.floor(i / 9) % 2) * 28, Y = i => 44 + Math.floor(i / 9) * 43.5;
+const HEX = 'M0-28L27-14V14L0 28-27 14V-14z';
+const at = (i, html, cls = '') => `<g transform="translate(${X(i)} ${Y(i)})"><g class="${cls}">${html}</g></g>`;
+const paw = (o) => `<g fill="${INK}" opacity="${o}"><ellipse cy="4" rx="6" ry="4.500"/><circle cx="-6" cy="-3" r="2.600"/><circle cy="-6" r="2.600"/><circle cx="6" cy="-3" r="2.600"/></g>`;
+
+function drawScene() {
+  const pop = (x, y, r, a, b) => `<g transform="translate(${x} ${y})"><rect x="-6" width="12" height="${r * 2.6}" fill="#fff"/><circle r="${r}" fill="${a}"/><path d="M0 0a${r * .25} ${r * .25} 0 0 1 ${r * .5} 0a${r * .5} ${r * .5} 0 0 1-${r} 0a${r * .72} ${r * .72} 0 0 1 ${r * 1.44} 0" fill="none" stroke="${b}" stroke-width="${r * .17}" stroke-linecap="round"/></g>`;
+  const tower = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/><path d="M${x - 10} ${y}L${x + w / 2} ${y - w * 1.25} ${x + w + 10} ${y}z" fill="#d81e63"/><path d="M${x - 10} ${y}q${w / 8 + 2.5} 22 ${w / 4 + 5} 0t${w / 4 + 5} 0 ${w / 4 + 5} 0 ${w / 4 + 5} 0z" fill="#fff"/><path d="M${x + w / 2 - 9} ${y + 62}v-22a9 9 0 0 1 18 0v22z" fill="#6b2a1c"/>`;
+  const cloud = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 0a30 30 0 0 1 10-58 44 44 0 0 1 82-6 34 34 0 0 1 34 64z" fill="#fff"/>`;
+  let sprinkles = '';
+  for (let i = 0; i < 70; i++) { const x = (i * 173) % 1200, y = 640 + (i * 67) % 160; sprinkles += `<rect x="${x}" y="${y}" width="16" height="6" rx="3" fill="${['#ffd83d', '#fff', '#8ff0d0', '#d81e63'][i % 4]}" transform="rotate(${i * 47} ${x} ${y})"/>`; }
+  const rays = [...Array(12).keys()].map(i => `<path d="M600 520L${600 + 1300 * Math.cos(i * Math.PI / 6)} ${520 + 1300 * Math.sin(i * Math.PI / 6)} ${600 + 1300 * Math.cos(i * Math.PI / 6 + .26)} ${520 + 1300 * Math.sin(i * Math.PI / 6 + .26)}z"/>`).join('');
+  $('scene').innerHTML = `<rect width="1200" height="800" fill="#2fbdb8"/><g fill="#55d0c6">${rays}</g>${cloud(90, 250, 1.2)}${cloud(930, 190, 1.4)}${cloud(300, 120, .7)}
+  ${tower(520, 380, 160, 200, '#ffb3cc')}${tower(455, 430, 70, 160, '#ffe9a0')}${tower(675, 430, 70, 160, '#ffe9a0')}
+  <path d="M0 560Q200 440 430 540T860 530 1200 500V800H0z" fill="#ff9dbf"/>${pop(110, 440, 62, '#ffd83d', '#ff8a1f')}${pop(1080, 420, 70, '#fff', '#e6245f')}${pop(270, 500, 40, '#8ff0d0', '#fff')}${pop(930, 490, 44, '#ff8a1f', '#ffe9a0')}
+  <path d="M560 545Q640 600 520 650T600 800H820Q640 700 720 640T640 540z" fill="#6b2a1c"/>
+  <path d="M0 650Q260 570 560 660T1200 620V800H0z" fill="#ff6c9d"/>${sprinkles}`;
+}
+
+// ---- Sound: everything is synthesised, no audio files ----
+let ac = null, out = null, muted = false, beat = 0, nextT = 0;
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
+muted = !!store('rabbit-muted');
+const setZy = on => { document.documentElement.classList.toggle('zy', on); $('zy').setAttribute('aria-pressed', String(on)); };
+setZy(store('rabbit-zhuyin') !== false);
+$('zy').onclick = () => { const on = !document.documentElement.classList.contains('zy'); setZy(on); store('rabbit-zhuyin', on); sfx.tap(); };
+function wake() {
+  if (!ac) {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    ac = new C(); out = ac.createGain(); out.gain.value = muted ? 0 : .8; out.connect(ac.destination);
+    nextT = ac.currentTime + .1; setInterval(music, 60);
+  }
+  if (ac.state === 'suspended' && !document.hidden) ac.resume();
+}
+const hz = m => 440 * 2 ** ((m - 69) / 12);
+function tone(m, t = 0, len = .2, type = 'triangle', vol = .2, to = m, abs = false) {
+  if (!ac) return;
+  const s = abs ? t : ac.currentTime + t, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(hz(m), s); o.frequency.exponentialRampToValueAtTime(hz(to), s + len);
+  g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(vol, s + .012); g.gain.exponentialRampToValueAtTime(.0001, s + len);
+  o.connect(g).connect(out); o.start(s); o.stop(s + len + .02);
+}
+const TUNE = [76, 0, 79, 0, 81, 79, 76, 0, 74, 0, 76, 0, 72, 0, 0, 0, 69, 0, 72, 0, 74, 72, 69, 0, 67, 0, 72, 0, 74, 0, 0, 0,
+  76, 0, 79, 0, 84, 81, 79, 0, 76, 0, 74, 0, 72, 0, 69, 0, 72, 0, 74, 76, 0, 74, 72, 0, 72, 0, 0, 0, 67, 0, 71, 0];
+const BASS = [48, 45, 41, 43, 48, 45, 41, 43];
+function music() {
+  if (ac.state !== 'running') { nextT = ac.currentTime + .1; return; }
+  if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
+  while (nextT < ac.currentTime + .2) {
+    const n = TUNE[beat % 64], b = BASS[Math.floor(beat / 8) % 8];
+    if (n) tone(n, nextT, .28, 'triangle', .07, n, true);
+    if (beat % 4 === 0) tone(b + (beat % 8 ? 7 : 0), nextT, .25, 'sine', .13, b + (beat % 8 ? 7 : 0), true);
+    if (beat % 4 === 2) tone(b + 24, nextT, .08, 'square', .015, b + 24, true);
+    beat++; nextT += .145;
+  }
+}
+const sfx = {
+  tap: () => tone(84, 0, .08, 'sine', .15),
+  candy: () => { tone(60, 0, .1, 'sine', .35, 76); tone(88, .07, .14, 'triangle', .15); },
+  hop: () => tone(64, 0, .16, 'sine', .28, 79),
+  no: () => { tone(52, 0, .1, 'square', .06); tone(48, .1, .14, 'square', .06); },
+  jelly: () => [0, .09, .18].forEach((t, i) => tone(50 + i * 4, t, .12, 'sawtooth', .07, 62 + i * 4)),
+  fox: () => { tone(57, 0, .14, 'sawtooth', .08, 53); tone(56, .15, .22, 'sawtooth', .08, 50); },
+  near: () => { tone(40, 0, .12, 'sine', .5); tone(40, .2, .12, 'sine', .5); },
+  friend: () => [72, 76, 79, 84, 88].forEach((m, i) => tone(m, i * .06, .3, 'triangle', .16)),
+  win: () => [72, 72, 72, 76, 79, 76, 79, 84].forEach((m, i) => { tone(m, i * .12, .3, 'triangle', .22); tone(m - 12, i * .12, .2, 'square', .04); }),
+  lose: () => [67, 65, 63, 60].forEach((m, i) => tone(m, i * .2, .34, 'triangle', .2, m - 1))
+};
+function drawSound() {
+  $('sound').innerHTML = `<svg viewBox="0 0 28 28" fill="none" stroke="${INK}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v6h4l6 5V6l-6 5z" fill="#ffd83d"/>${muted ? '<path d="M19 11l6 6M25 11l-6 6"/>' : '<path d="M18 11q3 3 0 6M22 8q6 6 0 12"/>'}</svg>`;
+  $('sound').setAttribute('aria-pressed', String(!muted));
+}
+$('sound').onclick = () => { muted = !muted; store('rabbit-muted', muted); wake(); if (out) out.gain.value = muted ? 0 : .8; drawSound(); };
+addEventListener('pointerdown', wake); addEventListener('keydown', wake);
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+
+// ---- Game state ----
+const mine = store('rabbit-me');
+if (mine) for (const k in LOOK) if (LOOK[k].v[mine[k]] !== undefined) look[k] = mine[k];
+let save = store('rabbit-save') || { stars: [] };
+let s = null, past = [], undos = 2, team = [], busy = false, cur = 40, run = 0;
+const got = () => LEVELS.map((l, i) => save.stars[i] ? l.friend : null).filter(f => f && f !== 'king');
+const nextLevel = () => { const i = LEVELS.findIndex((_, k) => !save.stars[k]); return i < 0 ? 0 : i; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let sayT; function say(t) { $('say').textContent = t; $('say').classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => $('say').classList.remove('on'), 1700); }
+
+function home() {
+  run++; s = null; busy = false; $('play').hidden = true; $('home').hidden = false;
+  const n = nextLevel(), all = LEVELS.every((_, i) => save.stars[i]);
+  $('stands').innerHTML = LEVELS.map((l, i) => {
+    const ok = save.stars[i], p = PALS[l.friend], open = ok || i === n;
+    return `<button data-l="${i}" ${open ? '' : 'disabled'} class="${i === n && !all ? 'next' : ''}" aria-label="第 ${i + 1} 關 ${l.name}"><svg viewBox="-34 -76 68 112">${defs}<path d="M-30 4v20q30 14 60 0V4z" fill="${['#ffd83d', '#fff', '#8ff0d0'][i % 3]}" stroke="${INK}" stroke-width="2"/><ellipse cy="4" rx="30" ry="9" fill="#ffe9f1" stroke="${INK}" stroke-width="2"/><g class="bun">${rabbit(l.friend, { dark: !ok })}</g></svg><b>${ok ? p.n : '第 ' + (i + 1) + ' 關'}</b></button>`;
+  }).join('');
+  $('dress').innerHTML = `${hero(all ? 'yay' : '')}<span>換造型</span>`;
+  $('begin').textContent = all ? '再玩一次' : n ? `挑戰第 ${n + 1} 關` : '開始抓兔子';
+}
+$('stands').onclick = e => { const b = e.target.closest('[data-l]'); if (b && !b.disabled) { sfx.tap(); intro(+b.dataset.l); } };
+// First visit: design a character, then play.
+$('begin').onclick = () => { sfx.tap(); store('rabbit-me') ? intro(nextLevel()) : maker(() => intro(nextLevel())); };
+$('dress').onclick = () => { sfx.tap(); maker(); };
+
+const D = $('dlg');
+D.addEventListener('cancel', e => e.preventDefault());
+// The buttons stay in view: only the part above them scrolls.
+let roll = null;
+const edge = () => { if (roll) roll.classList.toggle('more', roll.scrollHeight - roll.clientHeight - roll.scrollTop > 6); };
+function show(html) {
+  const y = D.open && roll ? roll.scrollTop : 0;
+  D.innerHTML = html; roll = document.createElement('div'); roll.className = 'roll';
+  const row = D.querySelector('.row');
+  while (D.firstChild !== row) roll.append(D.firstChild);
+  D.prepend(roll); roll.onscroll = edge;
+  if (!D.open) D.showModal();
+  roll.scrollTop = y; edge();
+}
+addEventListener('resize', edge);
+function palCard(f, attrs) { const p = PALS[f]; return `<button class="pal" data-f="${f}" ${attrs}>${portrait(f)}<span><b>${p.skill}</b>${p.d}</span></button>`; }
+
+function intro(i) {
+  const l = LEVELS[i], mine = got();
+  let pick = team.filter(f => mine.includes(f));
+  if (!pick.length) pick = mine.slice(-2);
+  const body = () => {
+    show(`<h2>第 ${i + 1} 關：${l.name}</h2>${portrait(l.friend, { dark: !save.stars[i] }, 'hero')}<p class="rule">${INTRO[i]}${l.tell ? `<br>線索：${TELL[l.tell]}。` : ''}</p>
+      ${mine.length ? `<p>挑兩位朋友幫忙，本領每關可以用一次</p><div id="pick">${mine.map(f => palCard(f, `aria-pressed="${pick.includes(f)}"`)).join('')}</div>` : ''}
+      <div class="row"><button class="go" id="start">出發！</button><button class="plain" id="back">回地圖</button></div>`);
+    D.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+      const f = b.dataset.f;
+      pick = pick.includes(f) ? pick.filter(x => x !== f) : [...pick, f].slice(-2);
+      sfx.tap(); body(); D.querySelector(`[data-f=${f}]`).focus({ preventScroll: true });
+    });
+    $('start').onclick = () => { D.close(); team = pick; begin(i); };
+    $('back').onclick = () => { D.close(); home(); };
+  };
+  body();
+}
+
+function begin(i) {
+  run++; s = G.start(LEVELS[i], i); past = []; undos = 2; busy = false; cur = 40;
+  $('home').hidden = true; $('play').hidden = false; scrollTo(0, 0);
+  board(); render(); sfx.friend(); snap();
+}
+function board() {
+  $('board').innerHTML = `${defs}<rect x="-10" y="-2" width="576" height="462" rx="52" fill="#4a1226" opacity=".25" transform="translate(0 10)"/><rect x="-10" y="-6" width="576" height="462" rx="52" fill="#fff"/><rect x="0" y="4" width="556" height="442" rx="44" fill="#6b2a1c"/>
+  <g id="tiles">${[...Array(81).keys()].map(i => `<g class="t" data-i="${i}" transform="translate(${X(i)} ${Y(i)})"><path d="${HEX}" transform="translate(0 8)" fill="${G.EDGE[i] ? '#e09a12' : '#e0709a'}"/><path class="top" d="${HEX}" fill="${G.EDGE[i] ? '#ffe780' : i % 2 ? '#ffd3e2' : '#ffe6ef'}"/></g>`).join('')}</g>
+  <g id="over"><g id="marks"></g><g id="stuff"></g><g id="actors"></g></g>`;
+  shown = { wall: s.wall.slice(), jelly: s.jelly.slice() }; actors = {};
+}
+let shown, actors;
+function actor(key, i, html, cls = '') {
+  let a = actors[key];
+  if (!a) {
+    a = actors[key] = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    a.setAttribute('class', 'actor'); a.innerHTML = '<g></g>'; $('actors').append(a); a.pos = i;
+  }
+  if (a.html !== html) { a.firstChild.innerHTML = html; a.html = html; }
+  a.firstChild.setAttribute('class', cls);
+  a.style.transform = `translate(${X(i)}px,${Y(i) + 8}px)`;
+  if (a.pos !== i) { void a.getBoundingClientRect(); a.firstChild.setAttribute('class', 'jump'); a.pos = i; }
+}
+function render() {
+  const l = LEVELS[s.level], play = s.status === 'play', soon = play && s.jellyEvery && !s.ice && G.jellyIn(s) === 1;
+  // Candies and jelly
+  let h = '';
+  for (let i = 0; i < 81; i++) {
+    if (s.wall[i]) h += at(i, s.wall[i] === 1 ? ROCK : SWEET[i % 3], shown.wall[i] ? '' : 'pop');
+    if (s.jelly[i] === 1) h += at(i, `<path d="M-20 0q0-9 20-9T20 0 0 10-20 0z" fill="#7bdc3a" stroke="#2f7d12" stroke-width="2.200" stroke-dasharray="5 4"/>`, soon ? 'wob' : '');
+    if (s.jelly[i] === 2) h += at(i, `<path d="M-20 6l3-30q17-8 34 0l3 30q-20 9-40 0z" fill="#7bdc3a" stroke="#2f7d12" stroke-width="2.400"/><path d="M-17-24q17 8 34 0" fill="none" stroke="#c8ff9c" stroke-width="3"/><path d="M-10-10v8" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`, soon ? 'wob' : shown.jelly[i] === 2 ? '' : 'pop');
+  }
+  $('stuff').innerHTML = h; shown = { wall: s.wall.slice(), jelly: s.jelly.slice() };
+  // Footprints and predicted path
+  let m = '';
+  if (l.tell === 'print' || !l.clones) s.prints.forEach((p, k) => { if (!G.blocked(s, p)) m += at(p, paw(.75 - k * .2)); });
+  if (s.peek && play) G.rabbitPath(s).slice(1).forEach(p => m += at(p, `<circle r="9" fill="#d81e63" stroke="#fff" stroke-width="3"/>`));
+  $('marks').innerHTML = m;
+  // Actors
+  const won = s.status === 'win';
+  const bow = l.tell === 'bow';
+  s.clones.forEach((c, k) => actor('c' + k, c, rabbit(l.friend, { shadow: l.tell !== 'shadow', bow: bow ? 'l' : 'r' })));
+  actor('real', s.rabbit, rabbit(l.friend, { bow: 'r', sleep: s.sleep > 0 }), won ? 'party' : '');
+  if (s.fox >= 0) actor('fox', s.fox, FOX + (play && G.foxMovesNow(s) ? `<g transform="translate(0 -62)"><circle r="12" fill="#d81e63" stroke="#fff" stroke-width="2.500"/><path d="M0-6v6M0 5v.1" stroke="#fff" stroke-width="3.600" stroke-linecap="round"/></g>` : s.ice ? '<circle cy="-22" r="30" fill="#bff4ff99" stroke="#fff" stroke-width="3"/>' : ''));
+  for (const k in actors) if (k[0] === 'c' && +k.slice(1) >= s.clones.length) { const a = actors[k]; a.classList.add('poof'); setTimeout(() => a.remove(), 420); delete actors[k]; }
+  // Panels
+  $('lname').innerHTML = `<span>第 ${s.level + 1} 關</span>${l.name}`;
+  $('mates').innerHTML = `${hero(s.status === 'play' ? '' : won ? 'yay' : 'oh')}<h2>我的隊伍</h2>`;
+  $('count').innerHTML = `<svg viewBox="-28 -32 56 46">${SWEET[0]}</svg><b>${s.candies}</b>`;
+  $('count').classList.toggle('low', s.candies <= 3);
+  const c = [];
+  if (!s.level) c.push(['圍住兔子，別讓牠跳到黃色邊邊']);
+  if (s.level === 1) c.push(['想想兔子下一步要去哪裡']);
+  if (s.clones.length) c.push([TELL[l.tell]]);
+  if (s.jellyEvery) c.push(s.ice ? [`果凍結冰，還有 ${s.ice} 回合`] : [`果凍再 ${G.jellyIn(s)} 回合會變`, soon]);
+  if (s.fox >= 0) c.push(s.ice ? ['狐狸結冰，動不了'] : G.foxMovesNow(s) ? ['狐狸這回合會動！', 1] : ['狐狸這回合休息']);
+  if (s.big) c.push(['下一顆是超大糖果！', 1]);
+  $('clues').innerHTML = c.map(([t, hot]) => `<li class="${hot ? 'hot' : ''}">${t}</li>`).join('');
+  $('undo').textContent = `退一步 ${undos}`; $('undo').disabled = !undos || !past.length || !play;
+  $('pals').innerHTML = team.length ? team.map(f => palCard(f, s.used.includes(f) || !play ? 'disabled' : '')).join('') : '<p>抓到的兔子會變成隊友，下一關來幫你！</p>';
+  drawCur();
+}
+let keys = false;
+function drawCur() { document.querySelectorAll('.t.cur').forEach(t => t.classList.remove('cur')); if (keys) $('tiles').children[cur].classList.add('cur'); }
+
+async function put(i) {
+  if (busy || !s || s.status !== 'play') return;
+  const n = G.place(s, i);
+  if (!n) { sfx.no(); say(i === s.rabbit || s.clones.includes(i) ? '兔子在這裡，不能放' : i === s.fox ? '狐狸在這裡，不能放' : '這格已經有東西了'); return; }
+  busy = true; const me = run, old = s;
+  past.push(old);
+  // First show only the candy, then let everyone else take their turn.
+  const mid = { ...old, wall: n.wall, candies: n.candies, big: false }; s = mid; sfx.candy(); render();
+  await wait(190); if (me !== run) return;
+  s = n;
+  if (n.rabbit !== old.rabbit) sfx.hop();
+  if (n.fox !== old.fox) setTimeout(sfx.fox, 120);
+  if (n.jelly.some((j, k) => j !== old.jelly[k])) setTimeout(sfx.jelly, 160);
+  render(); snap();
+  if (n.status === 'play' && G.dist(n, G.edges)[n.rabbit] <= 1) sfx.near();
+  await wait(340); if (me !== run) return;
+  Object.values(actors).sort((a, b) => a.pos - b.pos).forEach((a, k) => { if ($('actors').children[k] !== a) $('actors').append(a); });
+  busy = false;
+  if (s.status !== 'play') finish(me);
+}
+async function finish(me) {
+  busy = true;
+  const i = s.level, l = LEVELS[i], p = PALS[l.friend], win = s.status === 'win';
+  render();
+  if (win) {
+    sfx.win(); confetti();
+    const stars = s.candies >= l.candies / 2 ? 3 : s.candies >= l.candies / 4 ? 2 : 1, first = !save.stars[i];
+    save.stars[i] = Math.max(save.stars[i] || 0, stars); store('rabbit-save', save); snap();
+    await wait(1500); if (me !== run) return;
+    const last = i === LEVELS.length - 1;
+    const star = on => `<svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1.500-9 8 2.500 12L20 29.500 9.500 35.500l2.500-12-9-8L15 14z" fill="${on ? '#ffd83d' : '#f3dbe4'}" stroke="${INK}" stroke-width="2.200" stroke-linejoin="round"/></svg>`;
+    show(`<h2>${last ? '糖果王國大團圓！' : `${p.n}${first ? '變成你的朋友了！' : '又被你圍住了！'}`}</h2><div class="duo">${hero('yay', 'hero')}${portrait(l.friend, {}, 'hero')}</div><div class="stars" aria-label="${stars} 顆星">${star(1)}${star(stars > 1)}${star(stars > 2)}</div><p>「${p.hi}」</p>
+      ${p.skill ? `<p class="rule">新本領「${p.skill}」：${p.d}。</p>` : ''}<div class="row"><button class="go" id="nx">${last ? '去看大家' : '下一關'}</button><button class="plain" id="re">再玩一次</button></div>`);
+    $('nx').onclick = () => { D.close(); sfx.tap(); last ? (home(), confetti(), sfx.win()) : (team = first && team.length < 2 ? [...team, l.friend] : team, intro(i + 1)); };
+  } else {
+    sfx.lose(); await wait(600); if (me !== run) return;
+    const [t, tip] = { escaped: ['兔子跳走了！', '試試先堵住遠一點的路，不要一直貼著兔子放。'], fox: ['狐狸先找到兔子了！', '兔子嚇得躲回樹洞。下次先用糖果擋住狐狸的路。'], empty: ['糖果用完了！', '就差一點。想想哪幾格最重要，再試一次。'] }[s.status];
+    show(`<h2>${t}</h2><div class="duo">${hero('oh', 'hero')}<svg class="hero" viewBox="-34 -74 68 84">${defs}${s.status === 'fox' ? FOX : rabbit(l.friend)}</svg></div><p>${tip}</p><div class="row"><button class="go" id="re">再試一次</button><button class="plain" id="bk">回地圖</button></div>`);
+    $('bk').onclick = () => { D.close(); home(); };
+  }
+  $('re').onclick = () => { D.close(); begin(i); };
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  for (let i = 0; i < 60; i++) {
+    const b = document.createElement('i'); b.className = 'bit';
+    b.style.cssText = `left:${Math.random() * 100}vw;background:${['#ffd83d', '#d81e63', '#fff', '#8ff0d0', '#7cc8ff'][i % 5]};animation-duration:${1.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s`;
+    b.onanimationend = () => b.remove(); document.body.append(b);
+  }
+}
+$('board').onclick = e => { const t = e.target.closest('[data-i]'); if (t) { keys = false; put(+t.dataset.i); } };
+$('board').onkeydown = e => {
+  const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -9, ArrowDown: 9 }[e.key];
+  if (d) { e.preventDefault(); keys = true; const n = cur + d; if (n >= 0 && n < 81 && (Math.abs(d) > 1 || Math.floor(n / 9) === Math.floor(cur / 9))) cur = n; drawCur(); }
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); keys = true; put(cur); }
+};
+$('pals').onclick = e => {
+  const b = e.target.closest('[data-f]'); if (!b || busy || !s) return;
+  const n = G.useFriend(s, b.dataset.f); if (!n) return;
+  past.push(s); s = n; sfx.friend(); say(`${PALS[b.dataset.f].n}：${PALS[b.dataset.f].skill}！`); render(); snap();
+  if (s.status !== 'play') finish(run);
+};
+$('undo').onclick = () => { if (busy || !past.length || !undos) return; undos--; s = past.pop(); sfx.tap(); render(); snap(); };
+$('again').onclick = () => { sfx.tap(); begin(s.level); };
+$('map').onclick = () => { sfx.tap(); home(); };
+
+// Keep the current game when a new version of the page is published.
+function snap() { window.claude?.hot?.snapshot?.(() => ({ s, team, undos })); }
+function boot(d) {
+  drawScene(); drawSound(); home();
+  if (d?.s?.status === 'play') { team = d.team || []; begin(d.s.level); s = d.s; undos = d.undos ?? 2; board(); render(); }
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+window.__game = () => s;
+}
+</script>
+</body>
+</html>
