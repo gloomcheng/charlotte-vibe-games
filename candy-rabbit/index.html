@@ -153,6 +153,35 @@ dialog.wide{width:min(800px,calc(100vw - 24px))}
 #by{position:absolute;top:14px;left:14px;min-height:48px;display:flex;align-items:center;background:var(--white);color:var(--berry);border-radius:18px;padding:4px 16px;font-size:19px}
 @media(min-width:901px){.zy h1{font-size:clamp(46px,min(6.2vw,12vh),88px)}}
 @media(min-width:901px) and (max-width:1240px){#home{padding-top:74px}}
+/* On a phone the whole game is one screen, so dragging never moves the page. */
+@media(pointer:coarse){
+ html:has(#play:not([hidden])){overflow:hidden;overscroll-behavior:none}
+ #play{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;height:100dvh;min-height:0;overflow:hidden}
+ #play button{touch-action:none}
+}
+@media(pointer:coarse) and (orientation:portrait) and (max-width:900px){
+ #play{grid-template-rows:auto minmax(0,1fr) auto;gap:6px;padding:8px}
+ .side{padding:8px 12px}#hud{min-height:0;column-gap:8px}#hud h2{font-size:20px}#lname span{display:inline;margin-right:8px;font-size:16px}
+ #count b{font-size:28px}#clues{margin:2px 0 4px;gap:0;font-size:15px;line-height:1.5}
+ #hud .tools button{min-height:40px;padding:2px 10px;font-size:16px}
+ #board{width:100%;height:100%;min-height:0;max-height:none}
+ #mates{gap:6px}#mates svg{width:36px;height:46px}#mates h2{font-size:17px}
+ #pals,.zy #pals{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px}
+ #pals p{margin:0;font-size:15px}
+ .pal{grid-template-columns:32px 1fr;padding:2px 6px;font-size:14px;line-height:1.35}.pal svg{width:32px;height:38px}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:560px){
+ #play{grid-template-columns:230px minmax(0,1fr) 190px;grid-template-rows:minmax(0,1fr);gap:8px;padding:8px 72px 8px 8px;max-width:none}
+ .side{padding:8px 10px;align-self:start;max-height:100%}#hud{display:block;padding-right:10px}#hud h2{font-size:18px}#count b{font-size:28px}
+ #clues{font-size:14px;gap:2px}#hud .tools{margin:4px 0 0;gap:4px}#hud .tools button{min-height:34px;padding:1px 8px;font-size:15px}
+ #board{width:100%;height:100%;min-height:0;max-height:none}
+ #play>.side:last-child{max-height:100%}
+ #mates svg{width:34px;height:44px}#pals,.zy #pals{grid-template-columns:1fr;gap:4px}.pal{grid-template-columns:30px 1fr;font-size:13px}.pal svg{width:30px;height:36px}
+}
+@media(pointer:coarse) and (orientation:portrait) and (max-height:600px){
+ #hud h2{font-size:17px}#clues{font-size:13px}#mates{display:none}#pals,.zy #pals{margin:0}
+ .side{padding:6px 8px}.pal{font-size:13px;line-height:1.25}
+}
 </style>
 </head>
 <body>
@@ -325,6 +354,8 @@ const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStor
 muted = !!store('rabbit-muted');
 const setZy = on => { document.documentElement.classList.toggle('zy', on); $('zy').setAttribute('aria-pressed', String(on)); };
 setZy(store('rabbit-zhuyin') !== false);
+// A finger dragging on the play screen never scrolls the page.
+if (matchMedia('(pointer: coarse)').matches) $('play').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 $('zy').onclick = () => { const on = !document.documentElement.classList.contains('zy'); setZy(on); store('rabbit-zhuyin', on); sfx.tap(); };
 function wake() {
   if (!ac) {
