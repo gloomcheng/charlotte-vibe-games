@@ -150,6 +150,9 @@ dialog.wide{width:min(800px,calc(100vw - 24px))}
  .zy dialog h2{font-size:27px}.zy h2{font-size:26px}.zy .pal b{font-size:22px}.zy .tools{gap:6px}.zy .tools button{padding:6px 7px;font-size:20px}
  .zy dialog .row .go{padding:12px 16px}.zy dialog .plain{padding:8px 5px;font-size:20px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+#by{position:absolute;top:14px;left:14px;min-height:48px;display:flex;align-items:center;background:var(--white);color:var(--berry);border-radius:18px;padding:4px 16px;font-size:19px}
+@media(min-width:901px){.zy h1{font-size:clamp(46px,min(6.2vw,12vh),88px)}}
+@media(min-width:901px) and (max-width:1240px){#home{padding-top:74px}}
 </style>
 </head>
 <body>
@@ -158,6 +161,7 @@ dialog.wide{width:min(800px,calc(100vw - 24px))}
 <button id="zy" aria-label="注音開關">ㄅ</button>
 
 <main id="home">
+  <div id="by">Charlotte 設計</div>
   <div><h1><span>糖果王國</span><span>抓兔子</span></h1><p>放糖果圍住兔子，讓牠變成你的朋友！</p></div>
   <div id="stands"></div>
   <div id="me"><button id="dress" aria-label="打扮我的角色"></button><button class="go" id="begin">開始抓兔子</button></div>

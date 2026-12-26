@@ -124,6 +124,8 @@ dialog .plain{min-height:44px;padding:8px 14px;text-decoration:underline;text-un
  .zy h1{font-size:min(13vw,54px)}#home p{padding:5px 12px}#me{gap:10px}#tune{padding:4px 10px}#tune svg{width:74px;height:46px}.zy #tune{font-size:19px}#home{padding-top:66px;gap:6px}#home p{margin-top:2px}
  .zy body{font-size:21px}.zy #town b{font-size:18px}.zy .go{font-size:23px;padding-inline:18px}.zy dialog h2{font-size:27px}.zy h2{font-size:26px}.tools button{padding:6px 10px}.zy dialog .plain{font-size:20px;padding:8px 5px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+#by{position:absolute;top:14px;left:14px;min-height:48px;display:flex;align-items:center;background:var(--white);color:var(--ink);border-radius:18px;padding:4px 16px;font-size:19px}
+@media(min-width:901px) and (max-width:1240px){#home{padding-top:74px}}
 </style>
 </head>
 <body>
@@ -131,6 +133,7 @@ dialog .plain{min-height:44px;padding:8px 14px;text-decoration:underline;text-un
 <button id="zy" aria-label="注音開關">ㄅ</button>
 
 <main id="home">
+  <div id="by">Charlotte 設計</div>
   <div><h1><span>動物小鎮</span><span>停車王</span></h1><p>今天是小熊的生日，快開車去拿禮物！</p></div>
   <div id="town"></div>
   <div id="me"><button id="tune" aria-label="設計我的車子"></button><button class="go" id="begin">出發！</button></div>
