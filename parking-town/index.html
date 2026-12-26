@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>動物小鎮停車王</title>
+<meta name="claude:search" content="A sliding parking puzzle in Traditional Chinese, set in a sunny animal town. Slide parked cars out of the way so your own car can leave the lot. A wandering duckling and road works change the paths. Design your car, collect birthday presents at eight stops. Similar to Rush Hour or Unblock Me.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bpmf+Huninn&family=Huninn&display=swap" rel="stylesheet">
+<style>
+/* Only the characters used in this game. A new character falls back to the web fonts above. */
+@font-face{font-family:"Town Bpmf";src:url(bpmf.woff2) format("woff2")}
+@font-face{font-family:"Town";src:url(huninn.woff2) format("woff2")}
+:root{--face:Town,Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;color-scheme:light;--ink:#22304f;--grass:#86d24a;--road:#5a6785;--sun:#ffd02e;--red:#f0443e;--sky:#bfe9ff;--white:#fffefa;--ease:cubic-bezier(.22,1,.36,1)}
+:root.zy{--face:"Town Bpmf","Bpmf Huninn",Town,Huninn,"PingFang TC",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--grass) radial-gradient(#79c53e 3px,#0000 4px) 0 0/46px 46px;color:var(--ink);font:18px/1.5 var(--face);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.go{background:var(--red);color:#fff;font-size:25px;padding:12px 34px;border-radius:99px;box-shadow:0 6px 0 #a81f22;transition:transform .15s var(--ease),box-shadow .15s var(--ease);white-space:nowrap}
+.go:active{transform:translateY(5px);box-shadow:0 1px 0 #a81f22}
+#sound,#zy{position:fixed;top:14px;right:14px;z-index:5;width:52px;height:52px;border-radius:50%;background:var(--white);box-shadow:0 4px 0 #22304f33;display:grid;place-items:center}
+#sound svg{width:28px}
+#zy{right:76px;font:26px/1 Town,Huninn,sans-serif;color:#22304f66}.zy #zy{color:var(--ink);background:var(--sun)}
+
+#home{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;padding:18px 0 16px;text-align:center}
+h1{font-size:clamp(44px,min(8vw,12vh),104px);line-height:1.05;letter-spacing:-.02em;font-weight:400;color:var(--sun);-webkit-text-stroke:clamp(8px,1.2vw,16px) var(--ink);paint-order:stroke fill}
+.zy h1{font-size:clamp(40px,min(6.4vw,11vh),88px)}
+h1 span{display:inline-block}
+#home p{background:var(--white);display:table;max-width:calc(100% - 24px);margin-inline:auto;border-radius:18px;padding:5px 20px;margin-top:6px;text-wrap:balance}
+#town{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#town button{display:block;padding:0;position:relative;line-height:1.2}
+#town svg{display:block;width:100%;height:min(29vh,290px)}
+#town b{font-weight:400;position:absolute;left:50%;bottom:3px;transform:translateX(-50%);color:#fff;white-space:nowrap;font-size:18px}
+#town button:disabled{cursor:default}
+#town button:disabled .house{opacity:.5}
+#town button:not(:disabled):hover .house{transform:translateY(-4px)}
+#town .house{transition:transform .2s var(--ease)}
+#me{display:flex;align-items:center;justify-content:center;gap:20px}
+#tune{display:flex;align-items:center;gap:10px;background:var(--white);border-radius:24px;padding:6px 18px 6px 12px;box-shadow:0 6px 0 #22304f33}
+#tune svg{width:120px;height:72px;overflow:visible}
+
+#play{min-height:100dvh;display:grid;grid-template-columns:280px minmax(0,1fr) 280px;gap:18px;align-items:center;padding:14px 18px;max-width:1500px;margin:auto}
+.side{background:var(--white);border-radius:26px;padding:18px;box-shadow:0 7px 0 #22304f33}
+h2{font-size:26px;line-height:1.2;font-weight:400}
+#lname span{display:block;font-size:18px}
+#count{display:flex;align-items:baseline;gap:8px;margin:8px 0}#count b{font-weight:400;font-size:58px;line-height:1;font-variant-numeric:tabular-nums}
+#clues{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#clues li{padding-left:20px;position:relative}
+#clues li::before{content:"";position:absolute;left:0;top:.5em;width:11px;height:11px;border-radius:3px;background:var(--sun);box-shadow:0 0 0 2px var(--ink)}
+.tools{display:grid;gap:9px}
+.tools button{background:var(--sky);border-radius:16px;min-height:50px;padding:7px 14px;text-align:left}
+.tools button:disabled{opacity:.45;cursor:default}
+.tools .big{background:var(--sun)}
+#lot{width:100%;max-height:calc(100dvh - 28px);display:block;overflow:visible;touch-action:none}
+.car{cursor:grab;transition:transform .22s var(--ease);outline:none}
+.car.drag{cursor:grabbing;transition:none}
+.car:focus-visible .halo{stroke:var(--ink)}
+.car .shell{transition:transform .12s}.car.drag .shell{transform:scale(1.05)}
+.car.bump .shell{animation:bump .2s}
+.car.hint .halo{stroke:var(--sun);animation:glow .6s infinite alternate}
+#duck{transition:transform .3s var(--ease);pointer-events:none}
+.waddle{animation:waddle .3s}
+.nudge{animation:nudge .8s var(--ease) infinite}
+.off{transition:transform .9s cubic-bezier(.5,0,.9,.6)!important}
+@keyframes bump{50%{transform:scale(.94)}}
+@keyframes glow{to{stroke-opacity:.35}}
+@keyframes waddle{30%{transform:rotate(-12deg) translateY(-8px)}70%{transform:rotate(12deg) translateY(-8px)}}
+@keyframes nudge{50%{transform:translateX(7px)}}
+#say{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:10px 22px;border-radius:99px;transition:transform .2s var(--ease),opacity .2s;pointer-events:none;z-index:4;white-space:nowrap}
+#say.on{opacity:1;transform:translate(-50%,0)}
+
+/* Scrollbars: a glossy pill in a soft groove, kept clear of rounded corners */
+::-webkit-scrollbar{width:18px;height:18px}
+::-webkit-scrollbar-track{margin-block:var(--groove,10px);border:5px solid transparent;border-radius:99px;background:var(--rail,#5fae2c) padding-box;box-shadow:inset 0 1px 2px #22304f33}
+::-webkit-scrollbar-thumb{min-height:56px;border:4px solid transparent;border-radius:99px;background:linear-gradient(90deg,#7cc4ff,#3f9cf0 45%,#2473c4) padding-box;box-shadow:inset 2px 0 1px #ffffff8c,inset -1px 0 1px #123d7066}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#6ab8f8,#2f8ae0 45%,#1a5fa8) padding-box}
+::-webkit-scrollbar-thumb:active{background:linear-gradient(90deg,#3f9cf0,#1f6fc0 45%,#144f90) padding-box}
+::-webkit-scrollbar-button,::-webkit-scrollbar-corner{display:none}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#2f8ae0 #dff0fd}}
+.roll{--rail:#dff0fd;--groove:26px;flex:1 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:26px 28px 16px}
+.roll.more{-webkit-mask:linear-gradient(#000 calc(100% - 34px),#0000) 0 0/calc(100% - 18px) 100% no-repeat,linear-gradient(#000 0 0) 100% 0/18px 100% no-repeat;mask:linear-gradient(#000 calc(100% - 34px),#0000) 0 0/calc(100% - 18px) 100% no-repeat,linear-gradient(#000 0 0) 100% 0/18px 100% no-repeat}
+html:has(dialog[open]){overflow:hidden}
+dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+dialog{border:0;border-radius:34px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--white);color:var(--ink);text-align:center;box-shadow:0 10px 0 #22304f55}
+dialog.wide{width:min(900px,calc(100vw - 24px))}
+dialog::backdrop{background:#22304fb0}
+dialog h2{font-size:32px;margin-bottom:8px;text-wrap:balance}
+dialog p{margin-bottom:10px;text-wrap:pretty}
+dialog .rule{background:var(--sky);border-radius:18px;padding:12px 18px;text-align:left}
+dialog .hero{height:150px;display:block;margin:0 auto 10px;overflow:visible;max-width:100%}
+dialog .row{flex:none;display:flex;gap:14px;justify-content:center;align-items:center;padding:10px 18px 26px}
+dialog .plain{min-height:44px;padding:8px 14px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.stars svg{width:46px}
+#garage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;text-align:left}
+#garage>svg{position:sticky;top:0;z-index:1;align-self:start;width:100%;border-radius:26px;background:var(--road)}
+.opt{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0 0 10px}.opt legend{padding:0 0 4px}
+.opt button{width:52px;height:52px;border-radius:15px;background:#e4f4ff;padding:3px;display:grid;place-items:center}
+.opt button.word{width:auto;padding:3px 13px}
+.opt svg{width:44px;height:44px;overflow:visible}
+.opt button:disabled{cursor:default;color:#22304f80}
+.opt [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink),0 0 0 3px var(--sun)}
+.bit{position:fixed;top:-20px;width:12px;height:18px;border-radius:4px;z-index:3;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* Zhuyin is a third of the character, so everything is set larger while it is on */
+.zy body{font-size:23px}.zy #town b{font-size:21px}.zy .go{font-size:29px}.zy h2{font-size:29px}.zy #lname span{font-size:22px}
+.zy dialog h2{font-size:36px}.zy dialog{width:min(860px,calc(100vw - 24px))}.zy dialog.wide{width:min(980px,calc(100vw - 24px))}
+@media(min-width:901px){.zy #play{grid-template-columns:320px minmax(0,1fr) 290px;gap:14px;padding-inline:14px}.zy .side{padding:16px}}
+@media(max-width:900px){
+ #home{padding-top:74px}body:has(#home[hidden]) #zy{top:74px;right:14px}
+ #town{grid-template-columns:repeat(2,minmax(0,1fr))}#town svg{height:13.5vh}
+ #play{grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;padding:10px 10px 24px;max-width:640px}
+ .side{padding:12px 16px;border-radius:22px}#hud{padding-right:78px;min-height:134px}
+ #count{margin:2px 0}#count b{font-size:38px}#clues{gap:3px}
+ .tools{grid-template-columns:1fr 1fr}#lot{max-height:none}
+}
+@media(max-width:600px){#garage{grid-template-columns:1fr;gap:8px}#garage>svg{height:150px;box-shadow:0 0 0 8px var(--white)}.roll:has(#garage){padding-top:0}.roll:has(#garage) h2{padding-top:18px}}
+@media(max-width:480px){.roll{padding-inline:16px;padding-bottom:12px;--groove:22px}dialog .row{gap:4px;padding:8px 8px 20px}dialog .hero{height:120px}
+ .zy h1{font-size:min(13vw,54px)}#home p{padding:5px 12px}#me{gap:10px}#tune{padding:4px 10px}#tune svg{width:74px;height:46px}.zy #tune{font-size:19px}#home{padding-top:66px;gap:6px}#home p{margin-top:2px}
+ .zy body{font-size:21px}.zy #town b{font-size:18px}.zy .go{font-size:23px;padding-inline:18px}.zy dialog h2{font-size:27px}.zy h2{font-size:26px}.tools button{padding:6px 10px}.zy dialog .plain{font-size:20px;padding:8px 5px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<button id="sound" aria-label="聲音開關"></button>
+<button id="zy" aria-label="注音開關">ㄅ</button>
+
+<main id="home">
+  <div><h1><span>動物小鎮</span><span>停車王</span></h1><p>今天是小熊的生日，快開車去拿禮物！</p></div>
+  <div id="town"></div>
+  <div id="me"><button id="tune" aria-label="設計我的車子"></button><button class="go" id="begin">出發！</button></div>
+</main>
+
+<main id="play" hidden>
+  <section class="side" id="hud">
+    <h2 id="lname"></h2>
+    <div id="count"></div>
+    <ul id="clues"></ul>
+  </section>
+  <svg id="lot" viewBox="-26 -26 612 532" role="group" aria-label="停車場。選一輛車，用方向鍵移動。"></svg>
+  <section class="side tools">
+    <button id="honk" class="big">按喇叭</button><button id="hint">給我提示</button><button id="undo">退一步</button><button id="again">重來</button><button id="map">回小鎮</button>
+  </section>
+</main>
+
+<div id="say" role="status"></div>
+<dialog id="dlg"></dialog>
+
+<script src="engine.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const G = Lot, INK = '#22304f';
+// ---- Zhuyin: the font draws it; these pick the reading where a character has several. ----
+// One digit per character: 0 is the font's first reading. Longer words win.
+const READ = {
+  '子': '1', '和': '1', '不要': '10', '不過': '10', '不去': '10', '不見': '10', '重來': '10', '貓咪': '00', '看看': '00',
+  '第一': '00', '一步': '10', '一次': '10', '一站': '10', '一輛': '10', '一下': '10', '一': '2'
+};
+const READ_RE = new RegExp(Object.keys(READ).sort((a, b) => b.length - a.length).join('|'), 'g');
+const VS = /[\u{E01E0}-\u{E01E5}]/gu;
+const zhuyin = t => t.replace(VS, '').replace(READ_RE, w => [...w].map((c, i) => READ[w][i] === '0' ? c : c + String.fromCodePoint(0xE01E0 + +READ[w][i])).join(''));
+function annotate(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = root.nodeType === 3 ? root : w.nextNode(); n; n = w.nextNode()) {
+    if (/^(SCRIPT|STYLE)$/.test(n.parentNode?.nodeName)) continue;
+    const t = zhuyin(n.data); if (t !== n.data) n.data = t;
+  }
+}
+new MutationObserver(ms => ms.forEach(m => m.type === 'characterData' ? annotate(m.target) : m.addedNodes.forEach(annotate)))
+  .observe(document.body, { childList: true, characterData: true, subtree: true });
+annotate(document.body);
+
+// ---- Words ----
+const INTRO = [
+  '停車場塞滿了！拖動別的車子，把路讓出來，讓你的車從右邊的出口開出去。車子只能往前開或往後退。',
+  '車子更多了。先看看是誰擋住你，再想想誰要先讓開。',
+  '小鴨子出來散步了！你每開一次車，牠就走一步。黃色腳印是牠下一步要去的地方。牠擋住路，就要等牠先過。',
+  '小鴨子又來了。按喇叭可以請牠走一步，不過按喇叭也算一步喔！',
+  '前面在修路！有些路會封起來，過幾步又換別的地方。圓圈裡的數字，就是再走幾步會換。',
+  '修路的地方變了。路不見的時候，就想想別條路吧！',
+  '小鴨子和修路一起出現了！看清楚腳印和數字再開車。',
+  '最後一站，小熊在家裡等你！把禮物全部送到派對去吧！'
+];
+const GIFT = { cake: '草莓蛋糕', card: '生日卡片', ice: '冰淇淋', flower: '花束', book: '故事書', ball: '皮球', balloon: '氣球', hat: '派對帽' };
+
+// ---- Drawing ----
+const st = w => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+// Animal heads, about 40 wide, centred on 0,0.
+const ZOO = {
+  cat: { c: '#ffb04a', ear: 'point' }, rabbit: { c: '#ffffff', ear: 'long' }, bear: { c: '#b87746', ear: 'round' }, dog: { c: '#f3d9b1', ear: 'flop' },
+  frog: { c: '#7ed04b', ear: 'eyes' }, panda: { c: '#ffffff', ear: 'panda' }, pig: { c: '#ffb3c7', ear: 'pig' }, fox: { c: '#ff8431', ear: 'point' }, koala: { c: '#aebacb', ear: 'big' }, mouse: { c: '#d5d9e2', ear: 'big' }
+};
+const NAMES = { cat: '貓咪', rabbit: '兔子', bear: '小熊', dog: '小狗', frog: '青蛙', panda: '貓熊', pig: '小豬', fox: '狐狸' };
+function head(k) {
+  const { c, ear } = ZOO[k], two = (p, f = c) => `<g fill="${f}" ${st(2.4)}>${p}<g transform="scale(-1 1)">${p}</g></g>`;
+  const ears = { point: two('<path d="M-18-6L-17-25-3-16z"/>'), long: two('<path d="M-5-14C-15-22-16-42-10-42S-1-28-2-15z"/>') + '<path d="M-9-37q-3 9 2 17M9-37q3 9-2 17" fill="none" stroke="#ff9db5" stroke-width="3" stroke-linecap="round"/>',
+    round: two('<circle cx="-14" cy="-14" r="7"/>'), flop: two('<path d="M-13-14c-14-4-15 18-8 20 5 0 6-10 9-14z"/>', '#a86a3c'), eyes: two('<circle cx="-10" cy="-15" r="8"/>'),
+    panda: two('<circle cx="-14" cy="-14" r="7"/>', '#39435c'), pig: two('<path d="M-17-8l-1-14 12 5z"/>', '#ff94b0'), big: two('<circle cx="-18" cy="-11" r="10"/>') }[ear];
+  const ey = ear === 'eyes' ? -15 : -2, ex = ear === 'eyes' ? 10 : 8;
+  const eye = [-ex, ex].map(x => `<ellipse cx="${x}" cy="${ey}" rx="3.200" ry="4.200" fill="${INK}"/><circle cx="${x + 1.2}" cy="${ey - 1.6}" r="1.400" fill="#fff"/>`).join('');
+  const patch = ear === 'panda' ? '<ellipse cx="-8" cy="-2" rx="6" ry="7" fill="#c3cad8"/><ellipse cx="8" cy="-2" rx="6" ry="7" fill="#c3cad8"/>' : '';
+  const nose = k === 'pig' ? `<ellipse cy="6" rx="7" ry="5" fill="#ff94b0" ${st(2)}/><path d="M-2.500 5v2M2.500 5v2" ${st(2.2)}/>` : k === 'frog' ? `<path d="M-9 3q9 8 18 0" fill="none" ${st(2.4)}/>` : k === 'koala' ? `<ellipse cy="3" rx="4" ry="6" fill="${INK}"/>`
+    : `${k === 'fox' || k === 'bear' || k === 'dog' ? '<ellipse cy="7" rx="9" ry="7" fill="#fff"/>' : ''}<path d="M-2.500 3.500h5L0 6.500z" fill="${INK}"/><path d="M0 7q-3 4-6 1M0 7q3 4 6 1" fill="none" ${st(1.8)}/>`;
+  return `${ears}<ellipse rx="19" ry="17" fill="${c}" ${st(2.4)}/>${patch}<circle cx="-13" cy="6" r="3" fill="#ff7f9d99"/><circle cx="13" cy="6" r="3" fill="#ff7f9d99"/>${eye}${nose}`;
+}
+// Things for the roof and the party, about 40 tall, standing on 0,0.
+const THING = {
+  none: `<path d="M-9-27l18 18M9-27l-18 18" ${st(4)} opacity=".4"/>`,
+  bow: `<g transform="translate(0 -16)" fill="#ff5f8f" ${st(2.4)}><path d="M0 0l-16-10v20zM0 0l16-10v20z"/><circle r="5"/></g>`,
+  crown: `<path d="M-16-4l-4-22 11 8 9-14 9 14 11-8-4 22z" fill="#ffd02e" ${st(2.4)}/><circle cy="-10" r="3" fill="#f0443e"/>`,
+  cake: `<path d="M-17-2v-15h34v15z" fill="#ffe7b8" ${st(2.4)}/><path d="M-17-17h34v6q-4 6-8 0-5 6-9 0-5 6-9 0-4 6-8 0z" fill="#ff8fb1" ${st(2.4)}/><path d="M0-17v-10" ${st(3)}/><ellipse cy="-31" rx="3" ry="5" fill="#ffb01f"/>`,
+  card: `<rect x="-18" y="-28" width="36" height="26" rx="3" fill="#fff" ${st(2.4)}/><path d="M0-8c-14-9-8-18 0-12 8-6 14 3 0 12z" fill="#f0443e"/>`,
+  ice: `<path d="M-10-18L0 0l10-18z" fill="#f2b05e" ${st(2.4)}/><circle cx="-7" cy="-22" r="9" fill="#ff9dbd" ${st(2.4)}/><circle cx="7" cy="-22" r="9" fill="#a5ecd0" ${st(2.4)}/><circle cy="-31" r="9" fill="#fff3b5" ${st(2.4)}/>`,
+  flower: `<path d="M0-20V0" stroke="#3b9a3a" stroke-width="4"/><g fill="#ff7ab0" ${st(2)}>${[0, 72, 144, 216, 288].map(a => `<circle transform="rotate(${a} 0 -24)" cy="-33" r="6.500"/>`).join('')}</g><circle cy="-24" r="5" fill="#ffd02e" ${st(2)}/>`,
+  book: `<path d="M0-25q-9-6-19-2v24q10-4 19 2 9-6 19-2v-24q-10-4-19 2z" fill="#fff" ${st(2.4)}/><path d="M0-25V-1M-14-20h8M-14-14h8M6-20h8M6-14h8" ${st(2)}/>`,
+  ball: `<circle cy="-16" r="15" fill="#fff" ${st(2.4)}/><path d="M0-31a15 15 0 0 1 13 7.500L0-16zM0-1a15 15 0 0 1-13-7.500L0-16z" fill="#f0443e"/><path d="M13-23.500a15 15 0 0 1 0 15L0-16zM-13-8.500a15 15 0 0 1 0-15L0-16z" fill="#3f9cf0"/><circle cy="-16" r="15" fill="none" ${st(2.4)}/>`,
+  balloon: `<path d="M0-14Q5-6 0 0M-10-18Q-4-8 0 0M10-18Q4-8 0 0" fill="none" ${st(1.6)}/><ellipse cx="-10" cy="-26" rx="8" ry="10" fill="#f0443e" ${st(2)}/><ellipse cx="10" cy="-26" rx="8" ry="10" fill="#3f9cf0" ${st(2)}/><ellipse cy="-32" rx="8" ry="10" fill="#ffd02e" ${st(2)}/>`,
+  hat: `<path d="M-14 0L0-34 14 0z" fill="#8a6cf0" ${st(2.4)}/><path d="M-9-12L7-17M-13-2L11-8" stroke="#ffd02e" stroke-width="4"/><circle cy="-35" r="5" fill="#ff7ab0" ${st(2)}/>`
+};
+const PART = {
+  color: { t: '車子顏色', v: ['#f0443e', '#ff7ab0', '#ff9a2e', '#ffd02e', '#35b978', '#3f9cf0', '#8a6cf0', '#ffffff'] },
+  paint: { t: '花紋', v: ['none', 'stripe', 'dots', 'heart', 'star', 'bolt'] },
+  wheel: { t: '輪子', v: ['#22304f', '#ff7ab0', '#ffd02e', '#37c8c3', '#ffffff'] },
+  driver: { t: '駕駛', v: Object.keys(NAMES) },
+  roof: { t: '車頂裝飾', v: ['none', 'bow', 'crown', ...Object.keys(GIFT)] },
+  horn: { t: '喇叭聲', v: ['叭叭', '嘟嘟', '喵喵', '啾啾'] }
+};
+const PAINT = {
+  none: '', stripe: '<path d="M-70-8h140M-70 8h140" stroke="@" stroke-width="7"/>',
+  dots: '<g fill="@"><circle cx="-54" cy="-16" r="6"/><circle cx="-38" cy="14" r="6"/><circle cx="48" cy="-15" r="6"/><circle cx="56" cy="12" r="6"/><circle cx="-60" cy="10" r="4"/></g>',
+  heart: '<g fill="@"><path d="M54 11c-15-10-9-21 0-14 9-7 15 4 0 14z"/><path d="M-56 11c-15-10-9-21 0-14 9-7 15 4 0 14z"/></g>',
+  star: '<g fill="@"><path transform="translate(53 0)" d="M0-13l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/><path transform="translate(-55 0)" d="M0-13l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/></g>',
+  bolt: '<path d="M68-16L24-4l14 4-40 14 4-9-70 16 38-18-10-5 44-10-6 8z" fill="@"/>'
+};
+let uid = 0;
+// A car seen from above, nose to the right (or down), with its driver looking at us.
+function car(o) {
+  const n = o.n || 2, w = n * 80 - 14, x = -w / 2, id = 'c' + uid++, mark = o.color === '#ffffff' || o.color === '#ffd02e' ? '#f0443e' : '#ffffffd0';
+  const wheels = [x + 16, w / 2 - 40].flatMap(a => [-35, 25].map(b => `<rect x="${a}" y="${b}" width="24" height="10" rx="4" fill="${o.wheel || INK}" ${st(2.4)}/>`)).join('');
+  const seat = n === 3 ? w / 2 - 62 : 0;
+  const body = `${wheels}<rect class="halo" x="${x}" y="-30" width="${w}" height="60" rx="20" fill="${o.color}" stroke="${o.mine ? '#fff' : 'transparent'}" stroke-width="13" paint-order="stroke"/>
+    <clipPath id="${id}"><rect x="${x}" y="-30" width="${w}" height="60" rx="20"/></clipPath><g clip-path="url(#${id})">${(PAINT[o.paint] || '').replace(/@/g, mark)}${n === 3 ? `<rect x="${x + 10}" y="-23" width="${w - 104}" height="46" rx="8" fill="#ffffffb8" ${st(2.4)}/>` : ''}<path d="M${x} 21h${w}v12h${-w}z" fill="#22304f2b"/></g>
+    <rect x="${x}" y="-30" width="${w}" height="60" rx="20" fill="none" ${st(2.8)}/>
+    <rect x="${seat - 25}" y="-24" width="56" height="48" rx="14" fill="#c9efff" ${st(2.4)}/><rect x="${seat - 23}" y="-21" width="42" height="42" rx="12" fill="#3c4967"/>
+    <g fill="#fff3a0" ${st(2)}><ellipse cx="${w / 2 - 9}" cy="-17" rx="4.500" ry="6"/><ellipse cx="${w / 2 - 9}" cy="17" rx="4.500" ry="6"/></g>`;
+  const s = o.v ? 'rotate(90)' : '', hx = o.v ? 0 : seat - 3, hy = o.v ? seat - 3 : 0, rx = o.v ? 0 : x + 26, ry = o.v ? x + 36 : 12;
+  return `<g class="shell"><g transform="${s}">${body}</g><g transform="translate(${hx} ${hy - 4}) scale(1.05)">${head(o.driver)}</g>${o.roof && o.roof !== 'none' ? `<g transform="translate(${rx} ${ry})">${THING[o.roof]}</g>` : ''}${o.load ? `<g transform="translate(${o.v ? 0 : x + 40} ${o.v ? x + 56 : 14}) scale(.95)">${THING[o.load]}</g>` : ''}</g>`;
+}
+const FLEET = [['mouse', '#9fd8f5'], ['pig', '#f7a7c0'], ['frog', '#c4e58a'], ['koala', '#cbb8f5'], ['dog', '#ffc27a'], ['panda', '#a8e3d2'], ['fox', '#f5e08a'], ['cat', '#b9c7e8'], ['bear', '#f2b7a0'], ['rabbit', '#a9d0ff']];
+const CARGO = ['flower', 'ball', 'cake', 'ice'];
+const DUCK = `<ellipse cy="20" rx="17" ry="5" fill="#22304f40"/><path d="M-6 17v5M6 17v5" stroke="#ff8a1f" stroke-width="4" stroke-linecap="round"/><path d="M-18 4q-6-7-8-12 8 1 12 3Q0-8 16 0q6 18-14 19T-18 4z" fill="#ffd93d" ${st(2.4)}/><circle cx="7" cy="-13" r="13" fill="#ffd93d" ${st(2.4)}/><path d="M17-13q11 0 11 5-6 3-12 1z" fill="#ff8a1f" ${st(2)}/><circle cx="10" cy="-16" r="2.600" fill="${INK}"/><circle cx="4" cy="-9" r="2.600" fill="#ff9d5c"/><path d="M4-26q2-7 7-6" fill="none" ${st(2.4)}/>`;
+const house = i => {
+  const roof = ['#f0443e', '#3f9cf0', '#ff7ab0', '#8a6cf0', '#35b978', '#ff9a2e', '#37b7c8', '#b06a3a'][i], g = LEVELS[i].gift;
+  return `<ellipse cx="100" cy="112" rx="66" ry="8" fill="#22304f2e"/><rect x="44" y="50" width="112" height="60" fill="#fff6df" ${st(3)}/><path d="M34 54L50 14h100l16 40z" fill="${roof}" ${st(3)}/><path d="M42 34h116" stroke="#ffffff70" stroke-width="5"/>
+    ${[0, 1, 2, 3, 4, 5].map(k => `<path d="M${40 + k * 20} 54h20v7a10 9 0 0 1-20 0z" fill="${k % 2 ? '#fff' : roof}" ${st(2.4)}/>`).join('')}<rect x="112" y="76" width="28" height="34" rx="4" fill="${roof}" ${st(3)}/><circle cx="133" cy="94" r="2.400" fill="${INK}"/><rect x="58" y="74" width="40" height="26" rx="4" fill="#c9efff" ${st(3)}/>
+    <circle cx="100" cy="24" r="25" fill="#fff" ${st(3)}/><g transform="translate(100 41)">${THING[g]}</g>`;
+};
+const tree = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="2" rx="16" ry="5" fill="#22304f2e"/><rect x="-4" y="-16" width="8" height="18" fill="#a8683a" ${st(2.4)}/><circle cy="-32" r="20" fill="#3fa84b" ${st(2.8)}/><path d="M-9-38q3-7 10-7" fill="none" stroke="#8ddd7a" stroke-width="4" stroke-linecap="round"/></g>`;
+const STAR = on => `<svg viewBox="0 0 40 40"><path d="M20 3l5 11 12 1.500-9 8 2.500 12L20 29.500 9.500 35.500l2.500-12-9-8L15 14z" fill="${on ? '#ffd02e' : '#e3e7ee'}" ${st(2.2)}/></svg>`;
+
+// ---- Sound: everything is synthesised, no audio files ----
+let ac = null, out = null, muted = false, beat = 0, nextT = 0;
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
+muted = !!store('park-muted');
+const setZy = on => { document.documentElement.classList.toggle('zy', on); $('zy').setAttribute('aria-pressed', String(on)); };
+setZy(store('park-zhuyin') !== false);
+$('zy').onclick = () => { const on = !document.documentElement.classList.contains('zy'); setZy(on); store('park-zhuyin', on); sfx.tap(); };
+function wake() {
+  if (!ac) {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    ac = new C(); out = ac.createGain(); out.gain.value = muted ? 0 : .8; out.connect(ac.destination);
+    nextT = ac.currentTime + .1; setInterval(music, 60);
+  }
+  if (ac.state === 'suspended' && !document.hidden) ac.resume();
+}
+const hz = m => 440 * 2 ** ((m - 69) / 12);
+function tone(m, t = 0, len = .2, type = 'triangle', vol = .2, to = m, abs = false) {
+  if (!ac) return;
+  const s = abs ? t : ac.currentTime + t, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(hz(m), s); o.frequency.exponentialRampToValueAtTime(hz(to), s + len);
+  g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(vol, s + .012); g.gain.exponentialRampToValueAtTime(.0001, s + len);
+  o.connect(g).connect(out); o.start(s); o.stop(s + len + .02);
+}
+const TUNE = [67, 0, 71, 74, 0, 71, 76, 0, 74, 0, 71, 0, 67, 0, 69, 71, 72, 0, 76, 79, 0, 76, 74, 0, 71, 0, 69, 0, 67, 0, 0, 0,
+  67, 0, 71, 74, 0, 79, 78, 0, 76, 0, 74, 0, 71, 0, 74, 0, 72, 72, 0, 71, 69, 69, 0, 66, 67, 0, 74, 0, 67, 0, 0, 0];
+const BASS = [43, 43, 48, 43, 43, 45, 48, 43];
+function music() {
+  if (ac.state !== 'running') { nextT = ac.currentTime + .1; return; }
+  if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
+  while (nextT < ac.currentTime + .2) {
+    const n = TUNE[beat % 64], b = BASS[Math.floor(beat / 8) % 8];
+    if (n) tone(n, nextT, .16, 'square', .022, n, true);
+    if (beat % 4 === 0) tone(b + (beat % 8 ? 7 : 0), nextT, .2, 'triangle', .13, b + (beat % 8 ? 7 : 0), true);
+    if (beat % 4 === 2) { tone(b + 16, nextT, .07, 'triangle', .05, b + 16, true); tone(b + 19, nextT, .07, 'triangle', .05, b + 19, true); }
+    beat++; nextT += beat % 2 ? .155 : .125;
+  }
+}
+const HORN = [
+  () => [0, .2].forEach(t => { tone(65, t, .15, 'square', .07); tone(69, t, .15, 'square', .07); }),
+  () => [0, .26].forEach(t => { tone(53, t, .22, 'sawtooth', .09); tone(57, t, .22, 'triangle', .16); }),
+  () => [0, .32].forEach(t => { tone(74, t, .12, 'sawtooth', .07, 81); tone(81, t + .11, .2, 'sawtooth', .07, 71); }),
+  () => [0, .13, .26].forEach(t => tone(88, t, .1, 'sine', .2, 98))
+];
+const sfx = {
+  tap: () => tone(79, 0, .08, 'sine', .16),
+  start: () => tone(33, 0, .22, 'sawtooth', .1, 40),
+  slide: () => tone(40, 0, .2, 'sawtooth', .08, 47),
+  park: () => { tone(52, 0, .07, 'square', .06); tone(59, .07, .08, 'square', .05); },
+  bump: () => tone(43, 0, .12, 'square', .1, 34),
+  quack: () => [0, .16].forEach(t => tone(67, t, .11, 'sawtooth', .09, 58)),
+  dig: () => [0, .1, .2, .3].forEach(t => tone(38, t, .07, 'square', .08, 34)),
+  hint: () => [79, 83, 86].forEach((m, i) => tone(m, i * .08, .2, 'triangle', .16)),
+  win: () => { tone(38, 0, .7, 'sawtooth', .09, 58); [67, 71, 74, 79, 74, 79, 83].forEach((m, i) => tone(m, .35 + i * .11, .28, 'triangle', .22)); },
+  // Happy Birthday, for the last stop
+  party: () => { let t = 0; [[67, .75], [67, .25], [69, 1], [67, 1], [72, 1], [71, 2], [67, .75], [67, .25], [69, 1], [67, 1], [74, 1], [72, 2]].forEach(([m, l]) => { tone(m, t, l * .4, 'triangle', .24); tone(m - 12, t, l * .3, 'square', .03); t += l * .42; }); }
+};
+
+function drawSound() {
+  $('sound').innerHTML = `<svg viewBox="0 0 28 28" fill="none" stroke="${INK}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v6h4l6 5V6l-6 5z" fill="#ffd83d"/>${muted ? '<path d="M19 11l6 6M25 11l-6 6"/>' : '<path d="M18 11q3 3 0 6M22 8q6 6 0 12"/>'}</svg>`;
+  $('sound').setAttribute('aria-pressed', String(!muted));
+}
+$('sound').onclick = () => { muted = !muted; store('park-muted', muted); wake(); if (out) out.gain.value = muted ? 0 : .8; drawSound(); };
+addEventListener('pointerdown', wake); addEventListener('keydown', wake);
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+
+// ---- State ----
+let mine = { color: 0, paint: 3, wheel: 0, driver: 0, roof: 0, horn: 0 };
+const kept = store('park-car'); if (kept) for (const k in PART) if (PART[k].v[kept[k]] !== undefined) mine[k] = kept[k];
+let save = store('park-save') || { stars: [] };
+let L = null, s = null, lv = 0, past = [], hints = 0, busy = false, run = 0, els = [];
+const myCar = (v = false) => car({ mine: 1, v, color: PART.color.v[mine.color], paint: PART.paint.v[mine.paint], wheel: PART.wheel.v[mine.wheel], driver: PART.driver.v[mine.driver], roof: PART.roof.v[mine.roof] });
+const nextStop = () => { const i = LEVELS.findIndex((_, k) => !save.stars[k]); return i < 0 ? 0 : i; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let sayT; function say(t) { $('say').textContent = t; $('say').classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => $('say').classList.remove('on'), 1900); }
+
+// ---- Town map ----
+function home() {
+  run++; s = null; busy = false; $('play').hidden = true; $('home').hidden = false;
+  const n = nextStop(), all = LEVELS.every((_, i) => save.stars[i]);
+  $('town').innerHTML = LEVELS.map((l, i) => {
+    const got = save.stars[i], open = got || i === n, here = all ? i === 7 : i === n;
+    return `<button data-l="${i}" ${open ? '' : 'disabled'} aria-label="第 ${i + 1} 站 ${l.name}"><svg viewBox="0 -6 200 214" preserveAspectRatio="xMidYMax meet"><rect x="-400" y="118" width="1000" height="120" fill="#5a6785"/><path d="M-400 120h1000" stroke="#fff" stroke-width="4"/><path d="M-400 162h1000" stroke="#ffd02e" stroke-width="0"/>
+      ${tree(16, 104, .9)}${tree(186, 110, .75)}<g class="house">${house(i)}</g>${here ? `<g transform="translate(100 140) scale(.62)">${myCar()}</g>` : got ? `<g transform="translate(64 125)">${[0, 1, 2].map(k => `<svg x="${k * 24}" width="24" height="24" viewBox="0 0 40 40">${STAR(k < got)}</svg>`).join('')}</g>` : '<path d="M20 140h160" stroke="#ffd02e" stroke-width="6" stroke-dasharray="24 22"/>'}</svg><b>${l.name}</b></button>`;
+  }).join('');
+  $('tune').innerHTML = `<svg viewBox="-78 -44 156 88">${myCar()}</svg><span>改裝車子</span>`;
+  $('begin').textContent = all ? '再玩一次' : n ? '下一站！' : '出發！';
+}
+$('town').onclick = e => { const b = e.target.closest('[data-l]'); if (b && !b.disabled) { sfx.tap(); intro(+b.dataset.l); } };
+// First visit: design a car, then drive.
+$('begin').onclick = () => { sfx.tap(); store('park-car') ? intro(nextStop()) : garage(() => intro(nextStop())); };
+$('tune').onclick = () => { sfx.tap(); garage(); };
+
+const D = $('dlg');
+D.addEventListener('cancel', e => e.preventDefault());
+// The buttons stay in view: only the part above them scrolls.
+let roll = null;
+const edge = () => { if (roll) roll.classList.toggle('more', roll.scrollHeight - roll.clientHeight - roll.scrollTop > 6); };
+function show(html) {
+  const y = D.open && roll ? roll.scrollTop : 0;
+  D.innerHTML = html; roll = document.createElement('div'); roll.className = 'roll';
+  const row = D.querySelector('.row');
+  while (D.firstChild !== row) roll.append(D.firstChild);
+  D.prepend(roll); roll.onscroll = edge;
+  if (!D.open) D.showModal();
+  roll.scrollTop = y; edge();
+}
+addEventListener('resize', edge);
+
+function garage(done) {
+  D.classList.add('wide'); const old = { ...mine };
+  const locked = (k, i) => k === 'roof' && i > 2 && !save.stars[i - 3];
+  const icon = (k, v) => k === 'color' ? `<svg viewBox="-24 -24 48 48"><rect x="-21" y="-15" width="42" height="30" rx="11" fill="${v}" ${st(2.8)}/><rect x="-8" y="-9" width="16" height="18" rx="5" fill="#c9efff" ${st(2)}/></svg>`
+    : k === 'wheel' ? `<svg viewBox="-24 -24 48 48"><circle r="19" fill="${v}" ${st(3)}/><circle r="8" fill="#dfe6f0" ${st(2.4)}/></svg>`
+    : k === 'driver' ? `<svg viewBox="-27 -38 54 58">${head(v)}</svg>` : k === 'roof' ? `<svg viewBox="-24 -43 48 48">${THING[v]}</svg>`
+    : `<svg viewBox="-73 -73 146 146"><rect x="-70" y="-30" width="140" height="60" rx="20" fill="#f0443e" ${st(5)}/>${PAINT[v].replace(/@/g, '#fff')}</svg>`;
+  const draw = () => {
+    show(`<h2>設計我的車子</h2><div id="garage"><svg viewBox="-100 -72 200 144"><path d="M-100 56h200M-100-62h200" stroke="#fff" stroke-width="4" stroke-dasharray="22 16"/>${myCar()}</svg><div>${Object.entries(PART).map(([k, o]) => `<fieldset class="opt"><legend>${o.t}</legend>${o.v.map((v, i) => `<button data-k="${k}" data-v="${i}" aria-pressed="${mine[k] === i}" ${locked(k, i) ? 'disabled aria-label="還沒拿到"' : `aria-label="${o.t} ${NAMES[v] || GIFT[v] || i + 1}"`} class="${k === 'horn' ? 'word' : ''}">${locked(k, i) ? '？' : k === 'horn' ? v : icon(k, v)}</button>`).join('')}</fieldset>`).join('')}<p>拿到新禮物，就能放在車頂上！</p></div></div>
+      <div class="row"><button class="go" id="ok">選好了！</button><button class="plain" id="dice">隨便變</button><button class="plain" id="no">取消</button></div>`);
+    D.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const { k, v } = b.dataset; mine[k] = +v; k === 'horn' ? HORN[v]() : sfx.tap(); draw(); D.querySelector(`[data-k=${k}][data-v="${v}"]`).focus({ preventScroll: true }); });
+    $('dice').onclick = () => { for (const k in PART) do mine[k] = Math.floor(Math.random() * PART[k].v.length); while (locked(k, mine[k])); HORN[mine.horn](); draw(); };
+    const close = () => { D.close(); D.classList.remove('wide'); home(); };
+    $('ok').onclick = () => { store('park-car', mine); sfx.start(); close(); if (done) done(); };
+    $('no').onclick = () => { mine = old; close(); };
+  };
+  draw();
+}
+function intro(i) {
+  show(`<h2>第 ${i + 1} 站：${LEVELS[i].name}</h2><svg class="hero" viewBox="30 -4 140 126">${house(i)}</svg><p class="rule">${INTRO[i]}</p><p>${i < 7 ? `這一站要拿：${GIFT[LEVELS[i].gift]}` : '大家都在等你喔！'}</p>
+    <div class="row"><button class="go" id="start">開車！</button><button class="plain" id="back">回小鎮</button></div>`);
+  $('start').onclick = () => { D.close(); begin(i); };
+  $('back').onclick = () => { D.close(); home(); };
+}
+
+// ---- Playing ----
+function begin(i) {
+  document.querySelectorAll('.bit').forEach(b => b.remove());
+  run++; lv = i; L = LEVELS[i]; s = G.start(L); past = []; hints = 0; busy = false;
+  $('home').hidden = true; $('play').hidden = false; scrollTo(0, 0);
+  board(); render(); sfx.start(); snap();
+}
+function board() {
+  const lines = [1, 2, 3, 4, 5].map(k => `<path d="M${k * 80} 6V474M6 ${k * 80}H474" stroke="#ffffff30" stroke-width="3" stroke-dasharray="14 12"/>`).join('');
+  $('lot').innerHTML = `<rect x="-20" y="-12" width="520" height="520" rx="34" fill="#22304f33"/><rect x="-20" y="-20" width="520" height="520" rx="34" fill="#e9edf3" ${st(3)}/><rect x="470" y="156" width="130" height="88" fill="#5a6785"/><path d="M500 154h100M500 246h100" stroke="#fff" stroke-width="5"/><rect width="480" height="480" rx="16" fill="#5a6785"/>
+    <rect x="462" y="162" width="60" height="76" fill="#5a6785"/>${lines}<g class="nudge" pointer-events="none"><path d="M520 182l22 18-22 18M546 182l22 18-22 18" fill="none" stroke="#ffd02e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+    ${tree(556, 128, .95)}${tree(552, 330, 1.1)}${tree(566, 440, .8)}<g id="ground" pointer-events="none"></g><g id="cars"></g><g id="duck"></g>`;
+  let other = 0;
+  els = L.cars.map(([r, c, n, o], k) => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), [driver, color] = FLEET[other % 10];
+    g.setAttribute('class', 'car'); g.setAttribute('tabindex', '0'); g.dataset.k = k;
+    g.setAttribute('role', 'button'); g.setAttribute('aria-label', k ? `${o === 'h' ? '橫的' : '直的'}車 ${k}` : '我的車');
+    g.innerHTML = k ? car({ n, v: o === 'v', color, driver, load: n === 3 ? CARGO[k % 4] : '' }) : myCar();
+    if (k) other++;
+    $('cars').append(g); return g;
+  });
+  $('duck').innerHTML = L.duck ? `<g>${DUCK}</g>` : '';
+}
+const place = (k, p) => { const [r, c, n, o] = L.cars[k]; els[k].style.transform = o === 'h' ? `translate(${(p + n / 2) * 80}px,${r * 80 + 40}px)` : `translate(${c * 80 + 40}px,${(p + n / 2) * 80}px)`; };
+const mid = i => [i % 6 * 80 + 40, Math.floor(i / 6) * 80 + 40];
+function render() {
+  els.forEach((e, k) => { place(k, s.p[k]); e.classList.remove('hint'); });
+  if (L.duck) { const [x, y] = mid(G.duck(L, s)); $('duck').style.transform = `translate(${x}px,${y}px)`; }
+  // Road works and the duck's next step
+  let h = '';
+  if (L.dig) {
+    const shut = G.closed(L, s), n = G.turnsLeft(L, s), act = G.active(L, s);
+    for (const i of [...L.dig.a, ...L.dig.b]) {
+      const [x, y] = mid(i), on = shut.includes(i), badge = `<circle cx="25" cy="-25" r="13" fill="${n === 1 ? '#f0443e' : '#fff'}" ${st(2.4)}/><text x="25" y="-18.500" text-anchor="middle" font-size="19" fill="${n === 1 ? '#fff' : INK}">${n}</text>`;
+      h += `<g transform="translate(${x} ${y})">${on ? `<path d="M-34-10q-4-24 20-23 16-7 32 3 20 6 15 26 6 24-16 28-20 13-36 2-20-6-15-36z" fill="#7a5236" ${st(2.6)}/><path d="M-22-4q20-16 44 0-2 22-22 20-22 0-22-20z" fill="#43291a"/><g ${st(2.4)}><path d="M-26 28V0M26 28V0"/><rect x="-32" y="-6" width="64" height="18" rx="4" fill="#fff"/></g><path d="M-20-5h12l-10 16h-12zM4-5h12L6 11H-6zM26-5h5v11l-3 5H18z" fill="#f0443e"/>` : `<rect x="-33" y="-33" width="66" height="66" rx="10" fill="#ffd02e26" stroke="#ffd02e" stroke-width="4" stroke-dasharray="11 9"/>`}${on || !act.includes(i) ? badge : ''}</g>`;
+    }
+  }
+  if (L.duck && !G.won(L, s)) {
+    const [x, y] = mid(L.duck[G.duckNext(L, s).a]);
+    const foot = (a, b) => `<path transform="translate(${a} ${b})" d="M0 9L-9-7l6 4 3-7 3 7 6-4z" fill="#ffd02e" stroke="${INK}" stroke-width="1.600" stroke-linejoin="round"/>`;
+    h += `<g transform="translate(${x} ${y})">${foot(-11, 7)}${foot(11, -6)}</g>`;
+  }
+  $('ground').innerHTML = h;
+  // Words
+  $('lname').innerHTML = `<span>第 ${lv + 1} 站</span>${L.name}`;
+  $('count').innerHTML = `<b>${s.t}</b>步`;
+  const c = [`最少 ${L.par} 步`];
+  if (L.duck) c.push('小鴨子每次走一步');
+  if (L.dig) c.push(`再 ${G.turnsLeft(L, s)} 步會換路`);
+  $('clues').innerHTML = c.map(t => `<li>${t}</li>`).join('');
+  $('honk').hidden = false; $('undo').disabled = !past.length || busy; $('hint').disabled = busy;
+}
+async function act(n) {
+  const old = s, me = run; past.push(old); s = n;
+  if (G.won(L, n)) return finish(me);
+  const [a, b] = [G.closed(L, old).join(), G.closed(L, n).join()];
+  render(); snap();
+  if (n.a !== old.a) { const g = $('duck').firstChild; g.setAttribute('class', ''); void g.getBoundingClientRect(); g.setAttribute('class', 'waddle'); setTimeout(sfx.quack, 90); }
+  if (L.dig && a !== b && G.turnsLeft(L, n) === L.dig.every) setTimeout(sfx.dig, 150);
+}
+async function finish(me) {
+  busy = true; render(); $('duck').innerHTML = '';
+  await wait(180); if (me !== run) return;
+  const last = lv === 7;
+  els[0].classList.add('off'); els[0].style.transform = 'translate(1400px,200px)'; last ? sfx.party() : sfx.win();
+  const stars = Math.min(hints ? 2 : 3, s.t <= L.par + 2 ? 3 : s.t <= L.par * 2 ? 2 : 1), first = !save.stars[lv];
+  save.stars[lv] = Math.max(save.stars[lv] || 0, stars); store('park-save', save); snap();
+  await wait(1000); if (me !== run) return;
+  confetti();
+  const guests = ['bear', 'rabbit', 'cat', 'panda', 'pig'];
+  show(`<h2>${last ? '小熊，生日快樂！' : first ? `拿到${GIFT[L.gift]}了！` : '又成功了！'}</h2>${last ? `<svg class="hero" viewBox="-130 -62 260 90">${guests.map((g, k) => `<g transform="translate(${(k - 2) * 50} ${k === 2 ? 0 : 4})">${head(g)}<g transform="translate(0 -15) scale(.62)">${THING.hat}</g></g>`).join('')}</svg>` : `<svg class="hero" viewBox="-120 -56 240 96"><g transform="translate(-34 0)">${myCar()}</g><g transform="translate(82 30) scale(1.700)">${THING[L.gift]}</g></svg>`}
+    <div class="stars" aria-label="${stars} 顆星">${STAR(1)}${STAR(stars > 1)}${STAR(stars > 2)}</div><p>你用了 ${s.t} 步，最少是 ${L.par} 步。</p>${first ? `<p class="rule">新裝飾：${GIFT[L.gift]}可以放在車頂上了！</p>` : ''}
+    <div class="row"><button class="go" id="nx">${last ? '回小鎮' : '下一站！'}</button><button class="plain" id="re">再玩一次</button></div>`);
+  $('nx').onclick = () => { D.close(); sfx.tap(); last ? home() : (home(), intro(lv + 1)); };
+  $('re').onclick = () => { D.close(); begin(lv); };
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  for (let i = 0; i < 60; i++) {
+    const b = document.createElement('i'); b.className = 'bit';
+    b.style.cssText = `left:${Math.random() * 100}vw;background:${['#ffd02e', '#f0443e', '#fff', '#3f9cf0', '#ff7ab0'][i % 5]};animation-duration:${1.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * .5}s`;
+    b.onanimationend = () => b.remove(); document.body.append(b);
+  }
+}
+
+// Drag a car along its own line. It stops at whatever is in the way.
+let drag = null;
+const point = e => new DOMPoint(e.clientX, e.clientY).matrixTransform($('lot').getScreenCTM().inverse());
+function why(k, dir) {
+  const [r, c, n, o] = L.cars[k], [lo, hi] = G.range(L, s, k), p = dir > 0 ? hi + n : lo - 1;
+  if (p < 0 || p > 5) return '';
+  const i = o === 'h' ? r * 6 + p : p * 6 + c;
+  return i === G.duck(L, s) ? '呱！等我先過！' : G.closed(L, s).includes(i) ? '這裡在修路，過不去' : '';
+}
+$('lot').onpointerdown = e => {
+  const g = e.target.closest('.car'); if (!g || busy || drag) return;
+  const k = +g.dataset.k, q = point(e);
+  drag = { k, id: e.pointerId, h: L.cars[k][3] === 'h', from: q, r: G.range(L, s, k), p: s.p[k], told: false };
+  $('lot').setPointerCapture(e.pointerId); g.classList.remove('hint'); g.classList.add('drag'); sfx.slide();
+};
+$('lot').onpointermove = e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const q = point(e), want = s.p[drag.k] + (drag.h ? q.x - drag.from.x : q.y - drag.from.y) / 80, [lo, hi] = drag.r;
+  drag.p = Math.max(lo, Math.min(hi, want)); place(drag.k, drag.p);
+  if (Math.abs(want - drag.p) > .4 && !drag.told) {
+    drag.told = true; const t = why(drag.k, want > drag.p ? 1 : -1), g = els[drag.k];
+    g.classList.add('bump'); setTimeout(() => g.classList.remove('bump'), 220);
+    if (t) { say(t); t[0] === '呱' ? sfx.quack() : sfx.bump(); } else sfx.bump();
+  }
+};
+const drop = e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { k, p } = drag; drag = null; els[k].classList.remove('drag');
+  const n = G.move(L, s, k, Math.round(p));
+  if (n) { sfx.park(); act(n); } else place(k, s.p[k]);
+};
+$('lot').onpointerup = drop; $('lot').onpointercancel = drop;
+$('lot').onkeydown = e => {
+  const g = e.target.closest?.('.car'), d = { ArrowLeft: ['h', -1], ArrowRight: ['h', 1], ArrowUp: ['v', -1], ArrowDown: ['v', 1] }[e.key];
+  if (!g || !d || busy) return; e.preventDefault();
+  const k = +g.dataset.k, n = L.cars[k][3] === d[0] && G.move(L, s, k, s.p[k] + d[1]);
+  if (n) { sfx.park(); act(n); } else { sfx.bump(); const t = L.cars[k][3] === d[0] && why(k, d[1]); if (t) say(t); }
+};
+$('honk').onclick = () => { if (busy || !s) return; HORN[mine.horn](); if (L.duck || L.dig) { const a = s.a; act(G.honk(L, s)); if (L.duck && s.a === a) say('小鴨子過不去，牠在等'); } else say('大家都聽到了！'); };
+$('hint').onclick = () => {
+  if (busy || !s) return; const path = G.solve(L, s); if (!path) { say('退幾步再試試看'); return; }
+  hints++; sfx.hint(); const [k, p] = path[0]; render();
+  if (k < 0) { say('按一下喇叭吧！'); return; }
+  els[k].classList.add('hint'); const v = L.cars[k][3] === 'v', f = p > s.p[k];
+  say(`發亮的車：往${v ? (f ? '下' : '上') : f ? '右' : '左'} ${Math.abs(p - s.p[k])} 格`);
+};
+$('undo').onclick = () => { if (busy || !past.length) return; s = past.pop(); sfx.tap(); render(); snap(); };
+$('again').onclick = () => { sfx.tap(); begin(lv); };
+$('map').onclick = () => { sfx.tap(); home(); };
+
+// Keep the current game when a new version of the page is published.
+function snap() { window.claude?.hot?.snapshot?.(() => ({ s, lv, hints, past })); }
+function boot(d) {
+  drawSound(); home();
+  if (d?.s && LEVELS[d.lv] && !G.won(LEVELS[d.lv], d.s)) { begin(d.lv); s = d.s; past = d.past || []; hints = d.hints || 0; render(); }
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+window.__game = () => s && { ...s, lv, hints, won: G.won(L, s) };
+}
+</script>
+</body>
+</html>
