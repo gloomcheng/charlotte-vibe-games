@@ -244,5 +244,25 @@ addEventListener('scroll', () => requestAnimationFrame(drive), { passive: true }
 addEventListener('resize', drive);
 drive();
 </script>
+<script>
+// Big titles never stick out of the screen, even when the phone enlarges all text.
+const titles = document.querySelectorAll('h1, h2, .name, .hero h1 span, .door b');
+function fitTitles() {
+  for (const el of titles) {
+    el.style.fontSize = '';
+    const box = el.closest('.world, .door') || el.parentElement;
+    for (let i = 0; i < 4; i++) {
+      const text = document.createRange();
+      text.selectNodeContents(el);
+      const wide = text.getBoundingClientRect().width, room = Math.min(box.clientWidth, document.documentElement.clientWidth) - 24;
+      if (wide <= room) break;
+      el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * room / wide) + 'px';
+    }
+  }
+}
+addEventListener('resize', fitTitles);
+document.fonts.ready.then(fitTitles);
+fitTitles();
+</script>
 </body>
 </html>
