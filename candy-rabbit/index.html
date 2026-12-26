@@ -353,10 +353,7 @@ let ac = null, out = null, muted = false, beat = 0, nextT = 0;
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 muted = !!store('rabbit-muted');
 const setZy = on => { document.documentElement.classList.toggle('zy', on); $('zy').setAttribute('aria-pressed', String(on)); };
-setZy(store('rabbit-zhuyin') !== false);
-// A finger dragging on the play screen never scrolls the page.
-if (matchMedia('(pointer: coarse)').matches) $('play').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
-$('zy').onclick = () => { const on = !document.documentElement.classList.contains('zy'); setZy(on); store('rabbit-zhuyin', on); sfx.tap(); };
+setZy(store('rabbit-zhuyin') !== false);$('zy').onclick = () => { const on = !document.documentElement.classList.contains('zy'); setZy(on); store('rabbit-zhuyin', on); sfx.tap(); };
 function wake() {
   if (!ac) {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
