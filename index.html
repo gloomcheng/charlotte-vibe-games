@@ -38,16 +38,18 @@ img,svg{display:block;max-width:100%}
 .line{display:inline-block}
 @media(max-width:640px){.wrap{width:calc(100% - 40px)}}
 body{background:var(--pink)}
-.hero{position:relative;min-height:max(620px,100svh);overflow:hidden;background:var(--mint);text-align:center;padding:clamp(28px,6vh,64px) 20px 0}
+.hero{position:relative;display:flex;flex-direction:column;align-items:center;min-height:100svh;overflow:hidden;background:var(--mint);text-align:center;padding:clamp(24px,6vh,64px) 20px clamp(24px,6vh,70px)}
+.doors{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;width:min(100%,1240px);margin-top:auto;padding-top:clamp(28px,6vh,72px)}
 .sky{position:absolute;inset:0;width:100%;height:100%;max-width:none}
-.hero h1{position:relative;font-size:clamp(58px,11.4vw,216px);line-height:1.02;letter-spacing:-.045em;color:var(--white);-webkit-text-stroke:clamp(9px,1.5vw,22px) var(--berry);paint-order:stroke fill;filter:drop-shadow(0 .05em 0 #8f0d3d)}
+.hero h1{position:relative;font-size:clamp(44px,min(11.4vw,25vh),216px);line-height:1.02;letter-spacing:-.045em;color:var(--white);-webkit-text-stroke:clamp(9px,1.5vw,22px) var(--berry);paint-order:stroke fill;filter:drop-shadow(0 .05em 0 #8f0d3d)}
 .hero h1 span{display:inline-block}
-@media(max-width:760px){.hero h1{font-size:min(20vw,130px)}.hero h1 span{display:block}.hero p{padding:8px 18px}}
+@media(max-width:760px){.hero p{font-size:var(--small);line-height:1.6;padding:8px 18px}}
+@media(max-width:760px) and (orientation:portrait){.hero h1{font-size:min(20vw,130px)}.hero h1 span{display:block}}
 .hero p{position:relative;display:inline-block;margin-top:clamp(16px,3vh,28px);background:var(--white);border-radius:22px;padding:8px 26px;text-wrap:balance}
-.door{position:absolute;bottom:clamp(28px,7vh,76px);display:grid;justify-items:center;gap:6px;text-decoration:none;transition:transform .2s var(--ease)}
+.door{display:grid;justify-items:center;gap:6px;text-decoration:none;transition:transform .2s var(--ease)}
 .door b{font-weight:400;background:var(--lemon);border-radius:99px;padding:6px 28px;box-shadow:0 6px 0 #c98f00;white-space:nowrap}
-.door.rabbit{left:clamp(20px,9vw,170px)}.door.rabbit svg{height:clamp(130px,31vh,290px)}
-.door.car{right:clamp(20px,6vw,120px)}.door.car svg{width:clamp(150px,27vw,400px);height:auto}
+.door.rabbit svg{height:clamp(120px,30vh,290px);width:auto}
+.door.car svg{width:clamp(140px,27vw,400px);height:auto}
 @media(hover:hover){.door:hover{transform:translateY(-10px)}.shot:hover img{transform:scale(1.025)}}
 section{padding:clamp(72px,11vw,150px) 0}
 .lead{margin-top:14px;max-width:32em}
@@ -103,6 +105,7 @@ footer p+p{margin-top:12px}
 <path d="M770 655Q730 700 760 740 800 790 900 800L1600 815V900H700Q610 860 650 770 690 700 740 655z" fill="#5a6785"/><path d="M700 830Q760 850 900 852L1600 860" fill="none" stroke="#ffd02e" stroke-width="7" stroke-dasharray="34 26"/></svg>
   <h1><span>Charlotte</span> <span>的遊戲</span></h1>
   <p><span class="line">她說出點子，</span><span class="line">和 AI 一起把遊戲做出來。</span></p>
+  <nav class="doors" aria-label="選一個遊戲">
   <a class="door rabbit" href="#candy"><svg viewBox="-28 -72 56 82" aria-hidden="true"><ellipse cy="1" rx="20" ry="6" fill="#4a122655"/>
   <g fill="#ffffff" stroke="#4a1226" stroke-width="2.200"><path d="M-6-35C-20-46-19-66-12-67S-1-50-2-37zM6-35C20-46 19-66 12-67S1-50 2-37z"/><ellipse cy="-8" rx="14" ry="11"/><ellipse cx="-8" cy="1" rx="7" ry="4"/><ellipse cx="8" cy="1" rx="7" ry="4"/><ellipse cy="-24" rx="19.500" ry="15.500"/></g>
   <path d="M-10-42c-5-7-4-16-2-19 3 3 5 11 5 18zM10-42c5-7 4-16 2-19-3 3-5 11-5 18z" fill="#ff9fbd"/><ellipse cx="-8" cy="-25" rx="4" ry="5.300" fill="#4a1226"/><ellipse cx="8" cy="-25" rx="4" ry="5.300" fill="#4a1226"/><g fill="#fff"><circle cx="-6.700" cy="-27.300" r="1.900"/><circle cx="9.300" cy="-27.300" r="1.900"/><circle cx="-9.300" cy="-22.500" r="1"/><circle cx="6.700" cy="-22.500" r="1"/></g>
@@ -112,6 +115,7 @@ footer p+p{margin-top:12px}
     <rect x="-73" y="-30" width="146" height="60" rx="20" fill="none" stroke="#22304f" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
     <rect x="-25" y="-24" width="56" height="48" rx="14" fill="#c9efff" stroke="#22304f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><rect x="-23" y="-21" width="42" height="42" rx="12" fill="#3c4967"/>
     <g fill="#fff3a0" stroke="#22304f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="64" cy="-17" rx="4.500" ry="6"/><ellipse cx="64" cy="17" rx="4.500" ry="6"/></g></g><g transform="translate(-3 -4) scale(1.05)"><g fill="#ffb04a" stroke="#22304f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M-18-6L-17-25-3-16z"/><g transform="scale(-1 1)"><path d="M-18-6L-17-25-3-16z"/></g></g><ellipse rx="19" ry="17" fill="#ffb04a" stroke="#22304f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="-13" cy="6" r="3" fill="#ff7f9d99"/><circle cx="13" cy="6" r="3" fill="#ff7f9d99"/><ellipse cx="-8" cy="-2" rx="3.200" ry="4.200" fill="#22304f"/><circle cx="-6.8" cy="-3.6" r="1.400" fill="#fff"/><ellipse cx="8" cy="-2" rx="3.200" ry="4.200" fill="#22304f"/><circle cx="9.2" cy="-3.6" r="1.400" fill="#fff"/><path d="M-2.500 3.500h5L0 6.500z" fill="#22304f"/><path d="M0 7q-3 4-6 1M0 7q3 4 6 1" fill="none" stroke="#22304f" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></g></g></svg><b>開車子</b></a>
+  </nav>
 </header>
 
 <main>
